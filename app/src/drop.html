@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d17">
+<title>مُذاكِر — إرسال للحاسبة</title>
+<style>
+  :root { --bg: #0b0d17; --s: #161a2b; --s2: #1d2238; --b: #272d4d; --t: #e8eaf6; --m: #8b91b5; --a: #7c6cff; --a2: #c06bff; --ok: #34d399; --bad: #f87171; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 80% -10%, rgba(124,108,255,.35), transparent 50%), radial-gradient(circle at 0% 110%, rgba(192,107,255,.25), transparent 50%), var(--bg); color: var(--t); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; padding: 22px 16px 40px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .logo { width: 64px; height: 64px; border-radius: 20px; margin: 6px auto 12px; display: grid; place-items: center; font-size: 32px; background: linear-gradient(135deg, var(--a), var(--a2)); box-shadow: 0 14px 40px rgba(124,108,255,.45); animation: pop .7s cubic-bezier(.2,1.5,.4,1) both; }
+  h1 { text-align: center; margin: 0; font-size: 24px; }
+  .to { text-align: center; color: var(--m); margin: 6px 0 22px; font-size: 14px; }
+  .to b { color: var(--t); background: var(--s2); padding: 3px 10px; border-radius: 10px; display: inline-block; margin-top: 6px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label.big { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 10px; border-radius: 20px; background: var(--s); border: 1px solid var(--b); font-weight: 700; cursor: pointer; transition: transform .15s; animation: up .5s ease both; }
+  label.big:active { transform: scale(.96); }
+  label.big .ic { font-size: 34px; }
+  label.big.primary { background: linear-gradient(135deg, var(--a), var(--a2)); border: 0; box-shadow: 0 10px 30px rgba(124,108,255,.4); }
+  input[type=file] { display: none; }
+  .list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--s); border: 1px solid var(--b); animation: up .35s ease both; }
+  .th { width: 52px; height: 52px; border-radius: 12px; background: var(--s2) center/cover; display: grid; place-items: center; font-size: 22px; flex: none; }
+  .grow { flex: 1; min-width: 0; }
+  .nm { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
+  .bar { height: 6px; border-radius: 6px; background: var(--s2); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--a), var(--a2)); transition: width .2s; }
+  .st { font-size: 20px; width: 28px; text-align: center; }
+  .item.ok .bar i { background: var(--ok); }
+  .item.bad .bar i { background: var(--bad); width: 100% !important; }
+  .done { text-align: center; color: var(--ok); font-weight: 700; margin-top: 16px; min-height: 22px; }
+  .hint { text-align: center; color: var(--m); font-size: 12px; margin-top: 26px; line-height: 1.7; }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">📚</div>
+  <h1>إرسال إلى مُذاكِر</h1>
+  <div class="to">الملفات تروح مباشرة إلى<br><b>{{TARGET}}</b></div>
+  <div class="btns">
+    <label class="big primary"><span class="ic">📷</span>صوّر السبورة<input type="file" accept="image/*" capture="environment" multiple id="cam"></label>
+    <label class="big" style="animation-delay:.08s"><span class="ic">📁</span>اختر صور أو ملفات<input type="file" multiple id="pick"></label>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="done" id="done"></div>
+  <div class="hint">لازم الموبايل والحاسبة على نفس شبكة الواي فاي.<br>تكدر ترسل أكثر من ملف مرة وحدة.</div>
+</div>
+<script>
+const TOKEN = "{{TOKEN}}";
+let sent = 0;
+function upload(file) {
+  const el = document.createElement("div");
+  el.className = "item";
+  const isImg = file.type.startsWith("image/");
+  el.innerHTML = `<div class="th">${isImg ? "" : "📄"}</div><div class="grow"><div class="nm"></div><div class="bar"><i></i></div></div><div class="st">⏳</div>`;
+  el.querySelector(".nm").textContent = file.name;
+  if (isImg) el.querySelector(".th").style.backgroundImage = `url(${URL.createObjectURL(file)})`;
+  document.getElementById("list").prepend(el);
+  return new Promise((res) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `/d/${TOKEN}/up`);
+    x.setRequestHeader("X-Name", encodeURIComponent(file.name || ("photo-" + Date.now() + ".jpg")));
+    x.upload.onprogress = (e) => { if (e.lengthComputable) el.querySelector(".bar i").style.width = (e.loaded / e.total * 100) + "%"; };
+    x.onload = () => {
+      const ok = x.status === 200;
+      el.classList.add(ok ? "ok" : "bad");
+      el.querySelector(".bar i").style.width = "100%";
+      el.querySelector(".st").textContent = ok ? "✅" : "⚠️";
+      if (ok) sent++;
+      res();
+    };
+    x.onerror = () => { el.classList.add("bad"); el.querySelector(".st").textContent = "⚠️"; res(); };
+    x.send(file);
+  });
+}
+async function send(files) {
+  for (const f of files) await upload(f);   // one at a time: gentler on phone Wi-Fi
+  document.getElementById("done").textContent = sent ? `تم إرسال ${sent} ملف ✨` : "";
+}
+for (const id of ["cam", "pick"]) document.getElementById(id).addEventListener("change", (e) => { send([...e.target.files]); e.target.value = ""; });
+</script>
+</body>
+</html>

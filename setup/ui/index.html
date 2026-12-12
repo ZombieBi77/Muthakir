@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>Muthakir Setup</title>
+<style>
+  :root { --bg: #0b0d17; --panel: #12152a; --surface: #181c33; --border: #272d4d; --text: #e8eaf6; --muted: #8b91b5; --a: #7c6cff; --b: #c06bff; --ok: #34d399; --danger: #f87171; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif; font-size: 14px; user-select: none; }
+  button, input { font: inherit; color: inherit; }
+  .wrap { display: grid; grid-template-columns: 300px 1fr; height: 100vh; animation: appear .6s cubic-bezier(.2,1,.3,1); }
+  @keyframes appear { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* brand side */
+  .brand { position: relative; overflow: hidden; background: linear-gradient(160deg, #3b2fb8, #6d28d9 55%, #a21caf); padding: 30px 26px; display: flex; flex-direction: column; color: #fff; }
+  .brand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .brand .orb { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .55; animation: orb 10s ease-in-out infinite; }
+  @keyframes orb { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,-40px) scale(1.2); } }
+  .brand > * { position: relative; z-index: 1; }
+  .logo { width: 92px; height: 92px; border-radius: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: logoIn 1s cubic-bezier(.2,1.5,.4,1) both, float 5s ease-in-out 1s infinite; }
+  @keyframes logoIn { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .brand h1 { margin: 18px 0 2px; font-size: 30px; font-weight: 800; animation: up .6s ease .25s both; }
+  .brand .sub { opacity: .8; animation: up .6s ease .35s both; }
+  .steps { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+  .step { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; opacity: .55; transition: all .4s; animation: up .5s ease both; }
+  .step .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); display: grid; place-items: center; font-size: 12px; font-weight: 800; transition: all .4s cubic-bezier(.3,1.5,.5,1); }
+  .step.on { opacity: 1; background: rgba(255,255,255,.14); }
+  .step.on .dot { background: #fff; color: #6d28d9; border-color: #fff; transform: scale(1.1); }
+  .step.done { opacity: .9; }
+  .step.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .ver { margin-top: 14px; font-size: 11px; opacity: .6; }
+
+  /* content side */
+  .content { display: flex; flex-direction: column; position: relative; background: radial-gradient(circle at 100% 0%, rgba(124,108,255,.12), transparent 50%), var(--bg); }
+  .top { height: 44px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-inline-start: 18px; }
+  .top .drag { flex: 1; height: 100%; }
+  .lang { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 12px; margin-inline-end: 6px; }
+  .wb { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+  .wb:hover { background: var(--surface); color: var(--text); }
+  .wb.x:hover { background: #e81123; color: #fff; }
+  .wb svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .page { flex: 1; padding: 6px 38px 0; display: none; flex-direction: column; }
+  .page.on { display: flex; }
+  .page.on > * { animation: up .5s cubic-bezier(.2,.9,.2,1) both; }
+  .page.on > *:nth-child(2) { animation-delay: .06s; } .page.on > *:nth-child(3) { animation-delay: .12s; } .page.on > *:nth-child(4) { animation-delay: .18s; } .page.on > *:nth-child(5) { animation-delay: .24s; }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  h2 { margin: 6px 0 4px; font-size: 24px; font-weight: 800; }
+  .muted { color: var(--muted); }
+  .grad { background: linear-gradient(120deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .feat { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); transition: transform .2s, border-color .2s; }
+  .feat:hover { transform: translateY(-2px); border-color: var(--a); }
+  .feat .e { font-size: 22px; }
+  .feat b { display: block; font-size: 13px; }
+  .feat span { font-size: 12px; color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding: 16px 38px 22px; margin-top: auto; }
+  .btn { height: 40px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 700; position: relative; overflow: hidden; transition: transform .12s, box-shadow .2s, filter .2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn:active { transform: scale(.97); }
+  .btn.p { background: linear-gradient(120deg, var(--a), var(--b)); border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(124,108,255,.4); }
+  .btn.p:hover { filter: brightness(1.08); box-shadow: 0 12px 30px rgba(124,108,255,.5); }
+  .btn.danger { background: linear-gradient(120deg, #ef4444, #db2777); box-shadow: 0 8px 24px rgba(239,68,68,.35); color: #fff; border-color: transparent; }
+  .btn:disabled { opacity: .5; pointer-events: none; }
+  .btn .sh { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35), transparent 70%); transform: translateX(-120%); animation: shine 2.8s ease-in-out infinite; }
+  @keyframes shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+  label.l { font-size: 13px; color: var(--muted); font-weight: 600; display: block; margin: 18px 0 6px; }
+  .path { display: flex; gap: 8px; }
+  .path input { flex: 1; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); padding: 0 12px; direction: ltr; outline: none; transition: border-color .2s, box-shadow .2s; }
+  .path input:focus { border-color: var(--a); box-shadow: 0 0 0 4px rgba(124,108,255,.25); }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-top: 10px; cursor: pointer; transition: border-color .2s; }
+  .opt:hover { border-color: var(--a); }
+  .cb { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border); display: grid; place-items: center; transition: all .25s cubic-bezier(.3,1.6,.5,1); flex: none; }
+  .cb svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3.5; fill: none; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .3s ease .05s; }
+  .opt.on .cb { background: linear-gradient(120deg, var(--a), var(--b)); border-color: transparent; transform: scale(1.05); }
+  .opt.on .cb svg { stroke-dashoffset: 0; }
+  .space { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  /* progress */
+  .prog { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 10px; }
+  .ring { position: relative; width: 170px; height: 170px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ring .glow { position: absolute; inset: 18px; border-radius: 50%; background: radial-gradient(circle, rgba(124,108,255,.35), transparent 70%); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(.9); opacity: .6; } 50% { transform: scale(1.08); opacity: 1; } }
+  .ring .spin { position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed rgba(192,107,255,.35); animation: spin 8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #stepTxt { font-weight: 700; min-height: 22px; }
+  .bar { width: 340px; height: 6px; border-radius: 6px; background: var(--surface); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .25s ease; position: relative; }
+  .bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: shine 1.4s linear infinite; }
+  .tip { font-size: 12px; color: var(--muted); min-height: 18px; transition: opacity .4s; text-align: center; max-width: 380px; }
+
+  /* done */
+  .done-ic { width: 110px; height: 110px; border-radius: 50%; margin: 18px auto 10px; background: linear-gradient(135deg, var(--ok), #059669); display: grid; place-items: center; animation: logoIn .8s cubic-bezier(.2,1.6,.4,1) both; box-shadow: 0 0 0 14px rgba(52,211,153,.15), 0 0 60px rgba(52,211,153,.35); }
+  .done-ic svg { width: 54px; height: 54px; stroke: #fff; stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .6s ease .45s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .center { text-align: center; }
+  .err { color: var(--danger); font-size: 13px; margin-top: 10px; user-select: text; }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="brand">
+    <canvas id="stars"></canvas>
+    <div class="orb" style="width:200px;height:200px;background:#f0abfc;top:-60px;inset-inline-end:-60px"></div>
+    <div class="orb" style="width:180px;height:180px;background:#818cf8;bottom:40px;inset-inline-start:-70px;animation-delay:-4s"></div>
+    <img src="logo.png" class="logo" alt="" />
+    <h1 data-t="name"></h1>
+    <div class="sub" data-t="tag"></div>
+    <div class="steps" id="steps"></div>
+    <div class="ver" id="ver"></div>
+  </aside>
+  <section class="content">
+    <div class="top" data-tauri-drag-region>
+      <div class="drag" data-tauri-drag-region></div>
+      <button class="lang" id="langBtn">English</button>
+      <button class="wb" id="wMin"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="wb x" id="wClose"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <!-- install pages -->
+    <div class="page" id="p-welcome">
+      <h2><span data-t="welcome1"></span> <span class="grad" data-t="name"></span></h2>
+      <div class="muted" data-t="welcome2"></div>
+      <div class="features">
+        <div class="feat"><span class="e">📚</span><div><b data-t="f1"></b><span data-t="f1d"></span></div></div>
+        <div class="feat"><span class="e">📝</span><div><b data-t="f2"></b><span data-t="f2d"></span></div></div>
+        <div class="feat"><span class="e">⏳</span><div><b data-t="f3"></b><span data-t="f3d"></span></div></div>
+        <div class="feat"><span class="e">🗓️</span><div><b data-t="f4"></b><span data-t="f4d"></span></div></div>
+      </div>
+    </div>
+    <div class="page" id="p-options">
+      <h2 data-t="optTitle"></h2>
+      <div class="muted" data-t="optSub"></div>
+      <div><label class="l" data-t="dir"></label>
+        <div class="path"><input id="dir" spellcheck="false" /><button class="btn" id="browse" data-t="browse"></button></div></div>
+      <div>
+        <div class="opt on" data-o="desktop"><div class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span data-t="desk"></span></div>
+        <div class="opt on" data-o="start"><div class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span data-t="start"></span></div>
+      </div>
+      <div class="space" id="space"></div>
+    </div>
+    <div class="page" id="p-progress">
+      <div class="prog">
+        <div class="ring"><div class="spin"></div><div class="glow"></div>
+          <svg width="170" height="170"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>
+            <circle cx="85" cy="85" r="74" stroke="#1d2238" stroke-width="12" fill="none"/>
+            <circle id="arc" cx="85" cy="85" r="74" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" style="transition:stroke-dashoffset .25s ease"/></svg>
+          <div class="pct" id="pct">0%</div></div>
+        <div id="stepTxt"></div>
+        <div class="bar"><i id="barI"></i></div>
+        <div class="tip" id="tip"></div>
+        <div class="err" id="err"></div>
+      </div>
+    </div>
+    <div class="page" id="p-done">
+      <div class="center">
+        <div class="done-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 id="doneTitle"></h2>
+        <div class="muted" id="doneSub"></div>
+      </div>
+      <div class="opt on" data-o="launch" id="launchOpt" style="max-width:340px;margin:22px auto 0"><div class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span data-t="launch"></span></div>
+    </div>
+    <!-- uninstall -->
+    <div class="page" id="p-uninstall">
+      <h2 data-t="unTitle"></h2>
+      <div class="muted" data-t="unSub"></div>
+      <div class="opt" data-o="keep" style="margin-top:22px"><div class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span data-t="keep"></span></div>
+    </div>
+
+    <div class="foot">
+      <button class="btn" id="back"></button>
+      <button class="btn p" id="next"><span class="sh"></span><span id="nextTxt"></span></button>
+    </div>
+  </section>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+const T = window.__TAURI__;
+const invoke = (c, a) => T ? T.core.invoke(c, a) : Promise.resolve(c === "info" ? { mode: "install", defaultDir: "C:\\Users\\you\\AppData\\Local\\Programs\\Muthakir", version: "1.0.0", sizeMb: 9.5 } : null);
+const $ = (s) => document.querySelector(s);
+const TX = {
+  ar: { name: "مُذاكِر", tag: "منظّم الدراسة والمحاضرات", welcome1: "مرحباً بك في", welcome2: "سيقوم هذا المعالج بتثبيت مُذاكِر على جهازك خلال ثوانٍ.",
+    f1: "تنظيم المواد", f1d: "PDF وصور وملفات لكل محاضرة", f2: "ملاحظات وقوانين", f2d: "ملخصات سريعة مرتبطة بالمحاضرة", f3: "عدّاد الامتحانات", f3d: "عدّ تنازلي حيّ لكل امتحان", f4: "جدول مراجعة ذكي", f4d: "يتوزّع تلقائياً حسب الأيام",
+    optTitle: "خيارات التثبيت", optSub: "اختر مكان التثبيت والاختصارات", dir: "مجلد التثبيت", browse: "استعراض", desk: "اختصار على سطح المكتب", start: "اختصار في قائمة ابدأ", space: "المساحة المطلوبة: {n} ميغابايت",
+    s1: "الترحيب", s2: "الخيارات", s3: "التثبيت", s4: "الانتهاء", us1: "التأكيد", us2: "الإزالة", us3: "الانتهاء",
+    next: "التالي", back: "السابق", install: "تثبيت", finish: "إنهاء", cancel: "إلغاء", uninstall: "إزالة", retry: "إعادة المحاولة",
+    prepare: "جارٍ التحضير…", extract: "جارٍ نسخ ملفات البرنامج…", uninstaller: "إنشاء أداة الإزالة…", shortcuts: "إنشاء الاختصارات…", register: "تسجيل البرنامج في النظام…", files: "حذف الملفات…", done: "اكتمل!",
+    tips: ["💡 اسحب ملفات PDF والصور وأفلتها مباشرة داخل المحاضرة", "💡 اضغط Ctrl+K للبحث السريع في كل ملاحظاتك", "💡 جدول المراجعة يعيد ترتيب نفسه كلما أضفت امتحاناً", "💡 أكثر من 14 ثيماً عالمياً بانتظارك"],
+    doneTitle: "تم التثبيت بنجاح 🎉", doneSub: "مُذاكِر جاهز لمساعدتك في دراستك", launch: "تشغيل مُذاكِر الآن",
+    unTitle: "إزالة مُذاكِر", unSub: "سيتم حذف البرنامج والاختصارات من جهازك.", keep: "الاحتفاظ بموادي وملفاتي وملاحظاتي", unDone: "تمت الإزالة", unDoneSub: "نتمنى لك التوفيق في دراستك 👋" },
+  en: { name: "Muthakir", tag: "Study & lecture organizer", welcome1: "Welcome to", welcome2: "This wizard will install Muthakir on your computer in seconds.",
+    f1: "Organized subjects", f1d: "PDFs, images and files per lecture", f2: "Notes & formulas", f2d: "Quick summaries linked to lectures", f3: "Exam countdown", f3d: "Live countdown for every exam", f4: "Smart study plan", f4d: "Auto-distributed by days left",
+    optTitle: "Install options", optSub: "Choose the install location and shortcuts", dir: "Install folder", browse: "Browse", desk: "Desktop shortcut", start: "Start menu shortcut", space: "Space required: {n} MB",
+    s1: "Welcome", s2: "Options", s3: "Install", s4: "Finish", us1: "Confirm", us2: "Remove", us3: "Finish",
+    next: "Next", back: "Back", install: "Install", finish: "Finish", cancel: "Cancel", uninstall: "Uninstall", retry: "Retry",
+    prepare: "Preparing…", extract: "Copying program files…", uninstaller: "Creating uninstaller…", shortcuts: "Creating shortcuts…", register: "Registering with Windows…", files: "Removing files…", done: "Complete!",
+    tips: ["💡 Drag & drop PDFs and images straight into a lecture", "💡 Press Ctrl+K to search all your notes instantly", "💡 Your study plan reshuffles itself whenever you add an exam", "💡 14+ world-class themes are waiting for you"],
+    doneTitle: "Installed successfully 🎉", doneSub: "Muthakir is ready to help you study", launch: "Launch Muthakir now",
+    unTitle: "Uninstall Muthakir", unSub: "The program and its shortcuts will be removed.", keep: "Keep my subjects, files and notes", unDone: "Uninstalled", unDoneSub: "Good luck with your studies 👋" },
+};
+let lang = (navigator.language || "ar").startsWith("ar") ? "ar" : "ar";
+let info, page = 0, busy = false, finished = false;
+const L = () => TX[lang];
+const opts = { desktop: true, start: true, launch: true, keep: false };
+const flow = () => info.mode === "update" ? ["p-progress", "p-done"] : info.mode === "uninstall" ? ["p-uninstall", "p-progress", "p-done"] : ["p-welcome", "p-options", "p-progress", "p-done"];
+const stepNames = () => info.mode === "update" ? ["s3", "s4"] : info.mode === "uninstall" ? ["us1", "us2", "us3"] : ["s1", "s2", "s3", "s4"];
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = L()[el.dataset.t] ?? ""));
+  $("#langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  if (info) { $("#space").textContent = L().space.replace("{n}", Math.ceil(info.sizeMb * 1.05)); $("#ver").textContent = "v" + info.version; }
+  render(false);
+}
+
+function render(anim = true) {
+  const f = flow();
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === f[page]));
+  $("#steps").innerHTML = stepNames().map((k, i) => `<div class="step ${i === page ? "on" : i < page ? "done" : ""}" style="animation-delay:${.4 + i * .08}s"><div class="dot">${i < page ? "✓" : i + 1}</div><span>${L()[k]}</span></div>`).join("");
+  const id = f[page];
+  const back = $("#back"), next = $("#next"), nt = $("#nextTxt");
+  back.style.visibility = id === "p-progress" || id === "p-done" ? "hidden" : "visible";
+  back.textContent = page === 0 ? L().cancel : L().back;
+  next.disabled = id === "p-progress";
+  next.className = "btn p" + (id === "p-uninstall" ? " danger" : "");
+  nt.textContent = id === "p-options" ? L().install : id === "p-uninstall" ? L().uninstall : id === "p-done" ? L().finish : id === "p-progress" ? "…" : L().next;
+  if (id === "p-done") {
+    $("#doneTitle").textContent = info.mode === "uninstall" ? L().unDone : L().doneTitle;
+    $("#doneSub").textContent = info.mode === "uninstall" ? L().unDoneSub : L().doneSub;
+    $("#launchOpt").style.display = info.mode === "uninstall" ? "none" : "";
+  }
+}
+
+function setProgress(pct, step) {
+  const p = Math.round(pct);
+  $("#pct").textContent = p + "%";
+  $("#arc").style.strokeDashoffset = 465 * (1 - p / 100);
+  $("#barI").style.width = p + "%";
+  if (step && L()[step]) $("#stepTxt").textContent = L()[step];
+}
+
+let tipTimer;
+function startTips() {
+  let i = 0;
+  const show = () => { const tip = $("#tip"); tip.style.opacity = 0; setTimeout(() => { tip.textContent = L().tips[i++ % L().tips.length]; tip.style.opacity = 1; }, 300); };
+  show(); tipTimer = setInterval(show, 2600);
+}
+
+async function run() {
+  page = flow().indexOf("p-progress"); render();
+  setProgress(0, "prepare"); startTips(); $("#err").textContent = "";
+  busy = true;
+  try {
+    if (info.mode === "uninstall") await invoke("uninstall", { keepData: opts.keep });
+    else await invoke("install", { dir: $("#dir").value.trim(), desktop: opts.desktop && info.mode === "install", startMenu: opts.start && info.mode === "install" }); // an update keeps the shortcuts as they are
+    if (!T) for (let i = 0; i <= 100; i += 2) { setProgress(i, i < 70 ? "extract" : "shortcuts"); await new Promise((r) => setTimeout(r, 30)); }
+    setProgress(100, "done");
+    await new Promise((r) => setTimeout(r, 600));
+    clearInterval(tipTimer);
+    finished = true;
+    page++; render(); confetti();
+    if (info.mode === "update") setTimeout(onNext, 1600); // reopen the app by itself
+  } catch (e) {
+    clearInterval(tipTimer);
+    $("#err").textContent = String(e);
+    $("#next").disabled = false; $("#nextTxt").textContent = L().retry;
+    $("#next").onclick = () => { $("#next").onclick = onNext; run(); };
+  }
+  busy = false;
+}
+
+function close() { T ? T.window.getCurrentWindow().close() : window.close(); }
+
+async function onNext() {
+  const id = flow()[page];
+  if (id === "p-options" || id === "p-uninstall") return run();
+  if (id === "p-done") {
+    if (info.mode !== "uninstall" && (opts.launch || info.mode === "update") && T) await invoke("launch", { dir: $("#dir").value.trim() }).catch(() => {});
+    return close();
+  }
+  page++; render();
+}
+
+function confetti() {
+  const c = $("#confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#7c6cff", "#c06bff", "#fbbf24", "#34d399", "#f472b6", "#60a5fa"];
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth * .62, y: innerHeight * .4, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * 6)], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  const t0 = performance.now();
+  (function f(now) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of P) { p.vy += .42; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+    if (now - t0 < 3000) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+
+// twinkling particles on the brand panel
+function stars() {
+  const c = $("#stars"), x = c.getContext("2d");
+  const r = c.getBoundingClientRect(); c.width = r.width; c.height = r.height;
+  const S = Array.from({ length: 50 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.8 + .4, s: Math.random() * .4 + .1, p: Math.random() * 6 }));
+  (function f(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const s of S) { s.y -= s.s; if (s.y < -5) { s.y = c.height + 5; s.x = Math.random() * c.width; } x.globalAlpha = .35 + .35 * Math.sin(t / 600 + s.p); x.fillStyle = "#fff"; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill(); }
+    requestAnimationFrame(f);
+  })(0);
+}
+
+(async () => {
+  info = await invoke("info");
+  $("#dir").value = info.installedDir || info.defaultDir;
+  document.querySelectorAll(".opt").forEach((o) => (o.onclick = () => { opts[o.dataset.o] = !opts[o.dataset.o]; o.classList.toggle("on", opts[o.dataset.o]); }));
+  $("#langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
+  $("#browse").onclick = async () => { const d = await invoke("pick_dir"); if (d) $("#dir").value = d; };
+  $("#next").onclick = onNext;
+  $("#back").onclick = () => { if (page === 0) close(); else { page--; render(); } };
+  if (T) {
+    const w = T.window.getCurrentWindow();
+    $("#wMin").onclick = () => w.minimize();
+    $("#wClose").onclick = () => { if (!busy) close(); };
+    T.event.listen("progress", (e) => setProgress(e.payload.pct, e.payload.step));
+    w.show();
+  } else { $("#wClose").onclick = close; }
+  applyLang();
+  stars();
+  if (info.mode === "update") run();
+})();
+</script>
+</body>
+</html>

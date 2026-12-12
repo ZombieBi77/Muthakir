@@ -1,0 +1,37 @@
+[package]
+name = "muthakir"
+version = "2.6.0"
+edition = "2021"
+description = "Muthakir - study & lecture organizer"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+rayon = "1"
+pdf-extract = "0.9"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+unicode-normalization = "0.1"
+base64 = "0.22"
+ureq = { version = "2", features = ["json"] }
+notify = "6"
+lopdf = "0.36"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif", "tiff"] }
+tiny_http = "0.12"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+tauri-plugin-notification = "2"
+winreg = "0.55"
+roxmltree = "0.20"
+sha2 = "0.10"
+tauri-plugin-single-instance = "2"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
