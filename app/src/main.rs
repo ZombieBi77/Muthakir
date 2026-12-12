@@ -9,6 +9,7 @@ mod pdftools;
 mod reminders;
 mod schedule;
 mod search;
+mod sync;
 mod update;
 mod watch;
 mod wifi;

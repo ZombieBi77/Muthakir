@@ -33,7 +33,7 @@ pub struct WifiState {
 }
 
 /// LAN address of this PC (the UDP "connect" sends no packet; it just picks the route).
-fn local_ip() -> String {
+pub fn local_ip() -> String {
     UdpSocket::bind("0.0.0.0:0")
         .and_then(|s| s.connect("8.8.8.8:80").map(|_| s))
         .and_then(|s| s.local_addr())
