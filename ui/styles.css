@@ -494,7 +494,7 @@ textarea.formula { font-family: "Cascadia Code", Consolas, "Segoe UI", monospace
 .index-pill.show { display: block; animation: fade .3s; }
 .index-pill::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-inline-end: 6px; animation: breathe 1.2s infinite; vertical-align: middle; }
 .sr-item .snip { margin-top: 3px; padding: 4px 8px; border-radius: 8px; background: var(--surface2); color: var(--text); opacity: .85; }
-.sr-item.pg .tag { background: color-mix(in srgb, var(--danger) 25%, transparent); }
+.sr-item.in-doc .tag { background: color-mix(in srgb, var(--danger) 25%, transparent); }
 
 /* photos */
 .gallery { columns: 3 170px; column-gap: 10px; }

@@ -138,7 +138,7 @@ function wireChrome() {
           const tag = h.kind === "page" ? t("page_n", { n: h.page }) : t("kind_" + h.kind) + (h.kind === "mark" ? " · " + h.page : "");
           const lec = h.lectureId ? D.lectures.find((l) => l.id === h.lectureId) : null;
           const where = [s ? s.icon + " " + esc(s.name) : "", lec && h.kind === "page" ? esc(lec.title) : ""].filter(Boolean).join(" › ");
-          return `<div class="sr-item ${h.kind === "page" ? "pg" : ""}" data-i="${i}"><span class="tag">${tag}</span><div><div class="t">${h.kind === "page" ? ic("file") + " " : ""}${hl(h.title, q)}</div><div class="s">${where}${h.snippet ? `<div class="snip">${hl(h.snippet, q)}</div>` : ""}</div></div></div>`;
+          return `<div class="sr-item ${h.kind === "page" ? "in-doc" : ""}" data-i="${i}"><span class="tag">${tag}</span><div><div class="t">${h.kind === "page" ? ic("file") + " " : ""}${hl(h.title, q)}</div><div class="s">${where}${h.snippet ? `<div class="snip">${hl(h.snippet, q)}</div>` : ""}</div></div></div>`;
         }).join("")
       : `<div class="empty" style="padding:22px">${t("search_none")}</div>`;
     box.classList.add("show");
