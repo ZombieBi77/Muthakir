@@ -39,14 +39,15 @@ const Updater = {
     const u = this.info;
     if (!u?.version) return;
     // release notes are simple markdown lists: show them as plain lines
-    const lines = u.notes.split(/\r?\n/).map((l) => l.replace(/^[#>\s]+|\*\*|`/g, "").replace(/^[-*]\s+/, "• ").trim()).filter(Boolean).slice(0, 14);
+    const lines = u.notes.split(/^#+\s*(?:التنزيل|Download)\s*$/m)[0].split(/\r?\n/).map((l) => l.replace(/^[#>\s]+|\*\*|`/g, "").replace(/^[-*]\s+/, "• ").trim()).filter(Boolean).slice(0, 14);
     const m = openModal(`<div class="upd-head"><span>🚀</span><div><h2>${t("upd_new")}</h2><span class="muted">${esc(u.current)} ← <b>${esc(u.version)}</b> · ${fmtSize(u.size)}</span></div></div>
       ${lines.length ? `<div class="upd-notes" dir="auto">${lines.map((l) => `<p dir="auto">${esc(l)}</p>`).join("")}</div>` : ""}
       <p class="muted" style="font-size:12.5px">🔒 ${t("upd_safe")}</p>
-      <div id="updProg" hidden><div class="bar"><i id="updBar" style="width:0"></i></div><p class="muted" style="text-align:center">${t("upd_loading")} <b id="updPct">0%</b></p></div>
+      <div id="updProg" hidden><div class="upd-bar"><i id="updBar" style="width:0"></i></div><p class="muted" style="text-align:center">${t("upd_loading")} <b id="updPct">0%</b></p></div>
       <div class="actions" id="updBtns"><button class="btn" id="updLater">${t("upd_later")}</button><button class="btn primary" id="updGo">${ic("download")}${t(u.canInstall ? "upd_now" : "upd_page")}</button></div>`);
     $("#updLater", m).onclick = closeModal;
     $("#updGo", m).onclick = async () => {
+      if (this.busy) return;
       if (!u.canInstall) { closeModal(); return api("open_url", { url: u.page }); }
       this.busy = true;
       $("#updBtns", m).hidden = true;

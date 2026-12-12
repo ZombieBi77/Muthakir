@@ -1116,6 +1116,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation-durati
 .upd-side:hover { transform: translateY(-2px); }
 .upd-side span { display: flex; flex-direction: column; line-height: 1.35; } .upd-side b { font-size: 12.5px; } .upd-side small { font-size: 11px; opacity: .9; }
 .upd-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; } .upd-head > span { font-size: 38px; } .upd-head h2 { margin: 0; }
+.upd-bar { height: 9px; border-radius: 9px; overflow: hidden; background: var(--surface2); margin-top: 14px; }
+.upd-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width .15s linear; }
+#updBtns[hidden], #updProg[hidden] { display: none; }
 .upd-notes { max-height: 240px; overflow: auto; background: var(--surface2); border-radius: 12px; padding: 10px 14px; } .upd-notes p { margin: 4px 0; font-size: 13.5px; }
 .sf-user { display: flex; align-items: center; gap: 10px; cursor: pointer; border-radius: 12px; margin: -4px; padding: 4px; transition: background .2s; }
 .sf-user:hover { background: var(--surface2); }
