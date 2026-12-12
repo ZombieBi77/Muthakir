@@ -176,7 +176,7 @@ function wireChrome() {
   document.addEventListener("click", (e) => { if (!e.target.closest("#searchBox")) box.classList.remove("show"); });
 
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); input.focus(); input.select(); }
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") { e.preventDefault(); input.focus(); input.select(); }
     if (e.key === "Escape" && !e.target.closest("#searchBox")) {
       if ($("#modalRoot").children.length) closeModal();
       else if (Reader.isOpen()) Reader.close();

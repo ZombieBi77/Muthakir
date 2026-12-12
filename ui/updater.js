@@ -29,7 +29,7 @@ const Updater = {
   cardHTML() {
     return `<div class="card"><h3>${ic("download")}${t("upd_title")}</h3>
       <div class="set-row"><span>${t("upd_auto")}<small class="muted rm-sub">${t("upd_auto_hint")}</small></span><div class="switch ${D.settings.updateCheck !== false ? "on" : ""}" data-act="updToggle"></div></div>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="btn sm" data-act="updCheck">${t("upd_check")}</button><span class="muted" id="updState"></span></div></div>`;
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="btn sm" data-act="updCheck">${t("upd_check")}</button><span class="muted" id="updState">${this.info ? (this.info.version ? t("upd_ver", { v: esc(this.info.version) }) : t("upd_latest", { v: esc(this.info.current) })) : ""}</span></div></div>`;
   },
   paintCard() {
     const el = $("#updState");
