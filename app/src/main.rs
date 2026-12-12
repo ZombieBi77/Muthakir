@@ -396,6 +396,37 @@ fn youtube_title(url: &str) -> Option<String> {
     v.get("title")?.as_str().map(str::to_string)
 }
 
+/// Name of a YouTube video (shown in the list beside the player).
+#[tauri::command]
+async fn yt_title(id: String) -> R<String> {
+    if id.len() != 11 || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("invalid video".into());
+    }
+    youtube_title(&format!("https://www.youtube.com/watch?v={id}")).ok_or_else(|| "not found".into())
+}
+
+/// Channel id ("UC…") behind a youtube.com/@name address.
+#[tauri::command]
+async fn yt_channel(url: String) -> R<String> {
+    let rest = url.split_once("youtube.com/").filter(|(a, _)| matches!(*a, "https://" | "http://" | "https://www." | "http://www." | "https://m.")).ok_or("not a YouTube channel")?.1;
+    let name = rest.split(['?', '#']).next().unwrap_or_default().trim_end_matches('/');
+    let page = ureq::get(&format!("https://www.youtube.com/{name}"))
+        .set("Accept-Language", "en")
+        .timeout(std::time::Duration::from_secs(12))
+        .call()
+        .map_err(|e| e.to_string())?
+        .into_string()
+        .map_err(|e| e.to_string())?;
+    channel_id(&page).ok_or_else(|| "channel not found".into())
+}
+
+fn channel_id(page: &str) -> Option<String> {
+    ["\"externalId\":\"", "youtube.com/channel/"].iter().find_map(|mark| {
+        let id: String = page.split(mark).nth(1)?.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
+        (id.len() == 24 && id.starts_with("UC")).then_some(id)
+    })
+}
+
 #[tauri::command]
 async fn add_link(store: State<'_, Store>, lecture_id: Option<String>, subject_id: Option<String>, url: String, title: String) -> R<Link> {
     let mut url = url.trim().to_string();
@@ -425,6 +456,10 @@ fn remove_link(store: State<Store>, lecture_id: Option<String>, subject_id: Opti
             (None, Some(sid)) => d.subjects.iter_mut().find(|s| &s.id == sid).ok_or("subject not found")?.links.retain(|k| k.id != link_id),
             (None, None) => return Err("no lecture or subject".into()),
         }
+        // what was written and remembered on a YouTube link goes with it
+        let mine = |id: &str| id.split(':').next() == Some(link_id.as_str());
+        d.video_notes.retain(|n| !mine(&n.file_id));
+        d.progress.retain(|id, _| !mine(id));
         Ok(())
     })
 }
@@ -1495,7 +1530,7 @@ fn main() {
             images_to_pdf, wifi_start, wifi_stop, backup_list, backup_pick, backup_inspect, backup_restore,
             backup_set_auto, backup_run_auto, upsert_class, delete_class, set_attendance, upsert_semester,
             delete_semester, set_subject_grade, startup_hidden, autostart_get, autostart_set, test_notification, alarm_schedule, alarm_cancel,
-            upsert_alarm, delete_alarm, set_timetable_image, pick_avatar, check_update, install_update, set_progress, office_to_pdf, docx_html, pptx_deck,
+            upsert_alarm, delete_alarm, yt_title, yt_channel, set_timetable_image, pick_avatar, check_update, install_update, set_progress, office_to_pdf, docx_html, pptx_deck,
             upsert_video_note, delete_video_note
         ])
         .run(tauri::generate_context!())

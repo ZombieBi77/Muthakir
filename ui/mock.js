@@ -118,6 +118,8 @@ const Mock = {
           if (i >= 0) { d.annotations[i] = { ...a.ann }; return d.annotations[i]; }
           const n = { ...a.ann, id: a.ann.id || this.id(), created: Date.now() }; d.annotations.push(n); return structuredClone(n);
         }
+        case "yt_title": return "Video " + a.id;
+        case "yt_channel": throw "preview";
         case "check_update": return window._noUpdate ? { current: "2.6.0", version: "" } : { current: "2.6.0", version: "2.7.0", notes: "## الجديد\n- **ميزة** أولى\n- ميزة ثانية", size: 29e6, page: "https://github.com", canInstall: true };
         case "install_update": throw "preview";
         case "pick_avatar": { const c = document.createElement("canvas"); c.width = 900; c.height = 600; const g = c.getContext("2d"); g.fillStyle = "#38bdf8"; g.fillRect(0, 0, 900, 600); g.fillStyle = "#f97316"; g.beginPath(); g.arc(450, 260, 150, 0, 7); g.fill(); g.fillStyle = "#16a34a"; g.fillRect(0, 480, 900, 120); return c.toDataURL(); }

@@ -46,7 +46,7 @@ function viewerShell(id, file, extra, body) {
   el.className = "fv";
   el.innerHTML = `<div class="fv-bar"><span class="fv-ic">${ic("file")}</span><b class="fv-name" title="${esc(file.name)}">${esc(file.name)}</b><span class="fv-pos muted" id="${id}Pos"></span>
       <span style="flex:1"></span>${extra}
-      <button class="btn sm ghost" data-act="openExternal" data-path="${esc(file.path)}">${ic("external")}${t("open_original")}</button>
+      ${file.linkId ? `<button class="btn sm ghost" data-act="ytExternal" data-url="${esc(file.path)}">${ic("external")}${t("yt_open")}</button>` : `<button class="btn sm ghost" data-act="openExternal" data-path="${esc(file.path)}">${ic("external")}${t("open_original")}</button>`}
       <button class="btn icon sm" data-fv-close>${ic("x")}</button></div>${body}`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add("on"));
@@ -158,30 +158,48 @@ const VideoView = {
   open(file, startAt) {
     this.file = file; this.pending = null;
     const el = (this.el = viewerShell("videoview", file, `<button class="btn sm ghost" id="vvToggle">${ic("note")}${t("vn_title")}</button>`, `<div class="vv-wrap">
-        <div class="vv"><video id="vvVideo" controls autoplay crossorigin="anonymous" src="${esc(fileSrc(file.path))}"></video><div class="vv-marks" id="vvMarks"></div></div>
-        <aside class="vn" id="vnPanel"><div class="vn-head"><b>${ic("note")} ${t("vn_title")}</b><span class="count" id="vnCount"></span></div>
+        <div class="vv">${file.linkId ? "" : `<video id="vvVideo" controls autoplay crossorigin="anonymous" src="${esc(fileSrc(file.path))}"></video>`}<div class="vv-marks" id="vvMarks"></div>
+          <div class="vv-ctl" id="vvCtl"><button data-by="-10" title="${t("vv_back")}">−10</button><button data-pp title="${t("vv_play")}">${ic("play")}</button><button data-by="10" title="${t("vv_fwd")}">+10</button>
+            <span class="sep"></span><span class="muted">${t("vv_speed")}</span>${[0.75, 1, 1.25, 1.5, 2].map((r) => `<button data-rate="${r}" class="${r === 1 ? "on" : ""}">${r}×</button>`).join("")}</div></div>
+        <aside class="vn" id="vnPanel">${file.list ? YTSide.html() : ""}<div class="vn-head"><b>${ic("note")} ${t("vn_title")}</b><span class="count" id="vnCount"></span></div>
           <div class="vn-new"><textarea id="vnText" rows="2" placeholder="${t("vn_ph")}"></textarea>
             <div class="vn-new-b"><span class="vn-at" id="vnAt"></span><span style="flex:1"></span>
-              <button class="btn sm" id="vnShot">${ic("image")}${t("vn_shot")}</button><button class="btn sm primary" id="vnAdd">${ic("plus")}${t("add")}</button></div></div>
+              ${file.linkId ? "" : `<button class="btn sm" id="vnShot">${ic("image")}${t("vn_shot")}</button>`}<button class="btn sm primary" id="vnAdd">${ic("plus")}${t("add")}</button></div></div>
           <div class="vn-list" id="vnList"></div></aside></div>`));
-    const v = (this.v = $("#vvVideo", el)), pos = $("#videoviewPos", el), saved = Prog.get(file.id), txt = $("#vnText", el);
+    const resumeAt = startAt ?? ((p) => (p && !p.done && p.pos > 5 ? p.pos : ytStart(file.path)))(Prog.get(file.id));
+    const v = (this.v = file.linkId ? new YTPlayer($(".vv", el), file, resumeAt) : $("#vvVideo", el)), pos = $("#videoviewPos", el), saved = Prog.get(file.id), txt = $("#vnText", el);
     let last = 0;
     v.addEventListener("loadedmetadata", () => {
-      if (startAt != null && startAt < v.duration) v.currentTime = startAt; // came from a note / the search
+      if (file.linkId) { /* the player was already told where to start */ }
+      else if (startAt != null && startAt < v.duration) v.currentTime = startAt; // came from a note / the search
       else if (saved && !saved.done && saved.pos > 5 && saved.pos < v.duration - 5) v.currentTime = saved.pos;
       this.renderNotes();
     });
     v.addEventListener("timeupdate", () => {
       pos.textContent = `${fmtClock(v.currentTime)} / ${fmtClock(v.duration || 0)}`;
       ReadTimer.touch(); // watching counts as study time
-      if (Math.abs(v.currentTime - last) >= 5) { last = v.currentTime; Prog.set(file.id, Math.floor(v.currentTime), Math.floor(v.duration || 0)); }
+      if (v.duration && Math.abs(v.currentTime - last) >= 5) { last = v.currentTime; Prog.set(this.file.id, Math.floor(v.currentTime), Math.floor(v.duration || 0)); }
       // light up the note we are at
       const cur = this.notes().filter((n) => n.time <= v.currentTime + 0.5).pop();
       $$(".vn-item", el).forEach((x) => x.classList.toggle("now", !!cur && x.dataset.id === cur.id));
     });
-    v.addEventListener("ended", () => Prog.set(file.id, Math.floor(v.duration), Math.floor(v.duration)));
+    v.addEventListener("ended", () => v.duration && Prog.set(this.file.id, Math.floor(v.duration), Math.floor(v.duration)));
+    if (file.list) {
+      YTSide.wire(el);
+      v.addEventListener("playlist", () => { YTSide.fill(el, v.playlist, file.linkId); YTSide.mark(el, v.video); });
+    }
+    if (file.linkId) v.addEventListener("videochange", () => { // the playlist moved on: notes and position of the new video
+      if (file.list) this.file = linkFile([...D.lectures, ...D.subjects].flatMap((x) => x.links || []).find((k) => k.id === file.linkId), v.video);
+      const name = ytMem.get("title", v.video) || this.file.name;
+      this.file.name = name;
+      $(".fv-name", el).textContent = $(".fv-name", el).title = name;
+      $("[data-act=ytExternal]", el).dataset.url = this.file.path;
+      last = 0;
+      YTSide.mark(el, v.video);
+      this.renderNotes();
+    });
     // some containers (e.g. certain .mkv) cannot be played by the built-in player
-    v.addEventListener("error", () => { this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
+    v.addEventListener("error", () => { if (file.linkId) return ytProblem(el, this.file, v.code); this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
 
     // writing a note: the video waits, and the note keeps the moment the writing started
     const begin = () => { if (!this.pending) { this.pending = { time: v.currentTime, wasPlaying: !v.paused, shot: null }; v.pause(); this.paintPending(); } };
@@ -194,7 +212,18 @@ const VideoView = {
       else if (e.key === "Escape") { txt.value = ""; this.cancel(); txt.blur(); }
     });
     $("#vnAdd", el).onclick = () => this.add();
-    $("#vnShot", el).onclick = () => { begin(); this.shot(); };
+    if ($("#vnShot", el)) $("#vnShot", el).onclick = () => { begin(); this.shot(); };
+    // our own small controls, the same for files and YouTube
+    const ctl = $("#vvCtl", el), paintPlay = () => ($("[data-pp]", ctl).innerHTML = v.paused ? ic("play") : "❚❚");
+    v.addEventListener("play", paintPlay);
+    v.addEventListener("pause", paintPlay);
+    ctl.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.by) v.currentTime = Math.max(0, Math.min((v.duration || 1e9) - 1, v.currentTime + +b.dataset.by));
+      else if (b.dataset.rate) { v.playbackRate = +b.dataset.rate; $$("[data-rate]", ctl).forEach((x) => x.classList.toggle("on", x === b)); }
+      else if (v.paused) v.play().catch(() => {}); else v.pause();
+    };
     $("#vvToggle", el).onclick = () => $(".vv-wrap", el).classList.toggle("no-notes");
     $("#vnList", el).addEventListener("click", (e) => this.onList(e));
     $("#vvMarks", el).addEventListener("click", (e) => { const m = e.target.closest("i"); if (m) this.seek(+m.dataset.t); });
@@ -279,6 +308,7 @@ const VideoView = {
     const el = this.el, file = this.file;
     document.removeEventListener("keydown", this.key, true);
     this.v?.pause();
+    this.v?.destroy?.();
     if (failed) { ReadTimer.cur = null; clearInterval(ReadTimer.tick); el.remove(); return; }
     closeViewer(el, file);
   },

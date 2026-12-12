@@ -1415,3 +1415,25 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation-durati
 /* dialogs and toasts sit above the full-screen viewers (reader, slides, video) */
 .modal-back { z-index: 1000; }
 .toasts { z-index: 1200; }
+
+/* ───────── YouTube in the app + small video controls ───────── */
+.yt-frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #000; }
+.yt-err { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #e5e7eb; padding: 20px; }
+.vv-ctl { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px 8px; background: #0b0d18; direction: ltr; color: #e5e7eb; font-size: 12px; }
+.vv-ctl button { height: 28px; min-width: 36px; padding: 0 9px; border: 0; border-radius: 8px; background: rgba(255,255,255,.08); color: inherit; font: inherit; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.vv-ctl button:hover { background: rgba(255,255,255,.18); }
+.vv-ctl button.on { background: var(--accent); color: #fff; }
+.vv-ctl .i { width: 13px; height: 13px; }
+.vv-ctl .sep { width: 1px; height: 18px; background: rgba(255,255,255,.15); margin: 0 8px; }
+.yt-tabs { display: flex; gap: 6px; padding: 10px 12px; flex: none; }
+.yt-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.yt-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); } .yt-tabs .i { width: 14px; height: 14px; }
+.yt-list { display: none; flex: 1; min-height: 0; overflow: auto; padding: 0 12px 14px; }
+.vn.show-list .yt-list { display: block; }
+.vn.show-list > :is(.vn-head, .vn-new, .vn-list) { display: none; }
+.vn.has-list > .vn-head { display: none; }
+.yt-row { width: 100%; display: flex; gap: 10px; align-items: center; padding: 6px; margin-bottom: 4px; border: 1px solid transparent; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 12.5px; line-height: 1.5; text-align: start; cursor: pointer; }
+.yt-row:hover { background: var(--surface); } .yt-row.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); }
+.yt-th { position: relative; width: 104px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; flex: none; background: #000; } .yt-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-th i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
+.yt-n { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

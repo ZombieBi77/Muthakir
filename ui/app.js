@@ -146,7 +146,8 @@ function wireChrome() {
   const go = (h) => {
     const q = input.value.trim();
     box.classList.remove("show"); input.value = ""; input.blur();
-    if (h.kind === "link") return api("open_url", { url: h.path });
+    if (h.kind === "link") return openLink(h.path);
+    if (h.kind === "vnote") { const o = linkOwner(h.fileId); if (o) return VideoView.open(o.f, h.page); }
     if (h.kind === "cheat" || h.kind === "question") {
       st.view = "subject"; st.subjectId = h.subjectId; st.tab = h.kind === "cheat" ? "cheat" : "questions";
       renderAll(true);

@@ -192,6 +192,21 @@ fn run_query(data: &Data, index: &Index, q: &Query) -> Vec<Hit> {
             h.path = f.path.clone();
             h.page = page;
             hits.push((n + 3, h));
+            return;
+        }
+        // a note on a YouTube link ("link", or "link:video" inside a playlist)
+        let link_id = file_id.split(':').next().unwrap_or_default();
+        let link = data
+            .lectures
+            .iter()
+            .find_map(|l| l.links.iter().find(|k| k.id == link_id).map(|k| (l.subject_id.as_str(), l.id.as_str(), k)))
+            .or_else(|| data.subjects.iter().find_map(|s| s.links.iter().find(|k| k.id == link_id).map(|k| (s.id.as_str(), "", k))));
+        if let Some((sid, lid, k)) = link {
+            let mut h = hit(kind, sid, lid, &k.title, sn);
+            h.path = k.url.clone();
+            h.file_id = file_id.to_string();
+            h.page = page;
+            hits.push((n + 3, h));
         }
     };
     for n in &data.video_notes {
@@ -271,5 +286,11 @@ mod tests {
         assert_eq!(kinds(&d, "تشغيل"), ["subject"]);
         assert_eq!(kinds(&d, "نواة كلمةغيرموجودة"), ["note"]); // falls back to any of the words
         assert!(kinds(&d, "كيمياء").is_empty());
+        // a note written while watching a YouTube link leads back to its minute
+        let mut d = d;
+        d.lectures[0].links.push(crate::model::Link { id: "k".into(), title: "شرح".into(), url: "https://youtu.be/aaaaaaaaaaa".into(), ..Default::default() });
+        d.video_notes.push(crate::model::VideoNote { id: "v".into(), file_id: "k:bbbbbbbbbbb".into(), time: 95.0, text: "مثال التحويل".into(), ..Default::default() });
+        let h = run(&d, &Index::default(), "تحويل");
+        assert_eq!((h[0].kind.as_str(), h[0].page, h[0].file_id.as_str()), ("vnote", 95, "k:bbbbbbbbbbb"));
     }
 }

@@ -69,9 +69,9 @@ function matAudio(items) {
 function matLinks(items, sid) {
   return `<div class="mat-cards">${items.map(({ k, lec }) => {
     const yt = ytId(k.url);
-    return `<div class="mat-card" data-act="openUrl" data-url="${esc(k.url)}">
+    return `<div class="mat-card" data-act="openUrl" data-id="${k.id}" data-url="${esc(k.url)}">
       <div class="mat-thumb">${yt ? `<img src="https://img.youtube.com/vi/${yt}/mqdefault.jpg" alt="" onerror="this.remove()"><span>${ic("play")}</span>` : `<span class="gl">${ic(/youtu/.test(k.url) ? "play" : "globe")}</span>`}</div>
-      <div class="mat-n"><b title="${esc(k.title)}">${esc(k.title)}</b><span class="muted" style="direction:ltr;text-align:start">${esc(hostOf(k.url))}</span>${lecTag(lec)}</div>
+      <div class="mat-n"><b title="${esc(k.title)}">${esc(k.title)}</b>${linkBadge(k) || `<span class="muted" style="direction:ltr;text-align:start">${esc(hostOf(k.url))}</span>`}${lecTag(lec)}</div>
       <div class="mat-acts"><button class="btn icon sm ghost danger" data-act="removeLink" ${lec ? `data-lecture="${lec.id}"` : `data-subject="${sid}"`} data-id="${k.id}" title="${t("delete")}">${ic("trash")}</button></div></div>`;
   }).join("")}</div>`;
 }

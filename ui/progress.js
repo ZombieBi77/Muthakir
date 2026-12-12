@@ -11,7 +11,7 @@ const fmtClock = (s) => { s = Math.floor(s); const h = Math.floor(s / 3600), m =
 function fileOwner(fileId) {
   for (const l of D.lectures) { const f = l.files.find((x) => x.id === fileId); if (f) return { f, lecture: l, subject: subj(l.subjectId) }; }
   for (const s of D.subjects) { const f = (s.files || []).find((x) => x.id === fileId); if (f) return { f, lecture: null, subject: s }; }
-  return null;
+  return linkOwner(fileId); // a YouTube link
 }
 
 const Prog = {
@@ -156,6 +156,6 @@ function resumeBanner(s) {
 }
 
 Object.assign(Actions, {
-  resumeFile: (el) => { const o = fileOwner(el.dataset.id); if (o) openViewer(o.f.path, o.f.kind, o.f.name); },
+  resumeFile: (el) => { const o = fileOwner(el.dataset.id); if (o) o.f.linkId ? VideoView.open(o.f) : openViewer(o.f.path, o.f.kind, o.f.name); },
   toggleOffice: async (el) => { await saveSettings({ officeConvert: D.settings.officeConvert === false }); el.classList.toggle("on"); },
 });

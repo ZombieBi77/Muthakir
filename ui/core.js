@@ -77,7 +77,7 @@ const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = se
 const anim = () => D?.settings.animations !== false;
 const stamp = () => { const d = new Date(); return `${ymd(d)} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`; };
 const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
-const ytId = (url) => (/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([\w-]{11})/.exec(url) || [])[1];
+const ytId = (url) => (/youtu(?:\.be\/|be(?:-nocookie)?\.com\/(?:\S*?[?&]v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(url) || [])[1];
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 // smooth cross-fade for theme changes (View Transitions API in WebView2)
 const vt = (fn) => {

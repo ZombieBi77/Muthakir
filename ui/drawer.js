@@ -87,7 +87,7 @@ function linksBlock(l) {
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn primary sm" data-act="addLink" data-id="${l.id}">${ic("plus")}${t("add_link")}</button></div></div>
     ${l.links.length ? `<div class="links">${[...l.links].reverse().map((k) => {
       const yt = ytId(k.url);
-      return `<div class="lnk" data-act="openUrl" data-url="${esc(k.url)}">
+      return `<div class="lnk" data-act="openUrl" data-id="${k.id}" data-url="${esc(k.url)}">
         <div class="th">${yt ? `<img src="https://img.youtube.com/vi/${yt}/mqdefault.jpg" alt="" onerror="this.remove()"><span class="yt">${ic("play")}</span>` : `<span class="gl">${ic("globe")}</span>`}</div>
         <div class="grow"><div class="t">${esc(k.title)}</div><div class="muted" style="font-size:12px;direction:ltr;text-align:start">${esc(hostOf(k.url))}</div></div>
         <button class="btn icon sm ghost danger" data-act="removeLink" data-lecture="${l.id}" data-id="${k.id}" title="${t("delete")}">${ic("trash")}</button></div>`;
