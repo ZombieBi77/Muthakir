@@ -107,6 +107,8 @@ pub struct Planned {
     pub body: String,
     /// rings like an alarm instead of a quiet notification
     pub ring: bool,
+    /// what tapping it opens (see reminders::Reminder::open)
+    pub open: String,
 }
 
 /// Replaces every planned reminder (they fire even when the app is closed).
@@ -117,6 +119,16 @@ pub fn plan(app: &AppHandle, items: &[Planned]) {
 /// The focus timer's alarm; `None` cancels it.
 pub fn timer(app: &AppHandle, item: Option<Planned>) {
     let _ = call::<Done>(app, "timer", json!({ "item": item }));
+}
+
+#[derive(Deserialize)]
+struct Target {
+    target: String,
+}
+
+/// Where the reminder the user just tapped points, once.
+pub fn take_open(app: &AppHandle) -> String {
+    call::<Target>(app, "takeOpen", json!({})).map(|t| t.target).unwrap_or_default()
 }
 
 /// Files another app shared with us since the last call.

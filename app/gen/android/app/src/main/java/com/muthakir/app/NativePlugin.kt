@@ -132,6 +132,15 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     ok(invoke)
   }
 
+  // ── a reminder was tapped: what it should open ──
+
+  @Command
+  fun takeOpen(invoke: Invoke) {
+    val t = MainActivity.openTarget ?: ""
+    MainActivity.openTarget = null
+    invoke.resolve(JSObject().put("target", t))
+  }
+
   // ── files shared to us ──
 
   @Command

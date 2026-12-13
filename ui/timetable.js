@@ -218,11 +218,12 @@ function remindersCard() {
   const s = D.settings, days = s.examReminderDays || [3, 1];
   const on = s.reminders !== false;
   return `<div class="card rm-card"><h3>${ic("bell")}${t("settings_reminders")}</h3>
-    <div class="set-row"><span>${t("rm_on")}</span><div class="switch ${on ? "on" : ""}" data-act="rmToggle" data-k="reminders"></div></div>
+    <div class="set-row"><span>${t(MOBILE ? "rm_on_phone" : "rm_on")}</span><div class="switch ${on ? "on" : ""}" data-act="rmToggle" data-k="reminders"></div></div>
     <div class="rm-body ${on ? "" : "off"}">
       <div class="set-row"><span>${t("rm_class")}</span><select class="input sm" id="rmLead">${[5, 10, 15, 30].map((n) => `<option value="${n}" ${n === (s.classLead || 10) ? "selected" : ""}>${t("rm_min_before", { n })}</option>`).join("")}</select></div>
       <div class="set-row"><span>${t("rm_study")}</span><div style="display:flex;gap:6px;align-items:center"><input class="input sm" type="time" id="rmStudy" value="${s.studyReminder || ""}"><button class="btn sm ghost" data-act="rmStudyOff" title="${t("bk_off")}">${ic("x")}</button></div></div>
       <div class="set-row"><span>${t("rm_prep")}</span><div style="display:flex;gap:6px;align-items:center"><input class="input sm" type="time" id="rmPrep" value="${s.prepReminder ?? "19:00"}"><button class="btn sm ghost" data-act="rmPrepOff" title="${t("bk_off")}">${ic("x")}</button></div></div>
+      <div class="set-row"><span>${t("rm_nudge")}<small class="muted" style="display:block">${t("rm_nudge_sub")}</small></span><div class="switch ${s.studyNudge !== false ? "on" : ""}" data-act="rmToggle" data-k="studyNudge"></div></div>
       <div class="set-row"><span>${t("rm_study_alarm")}</span><div class="switch ${s.studyAlarm !== false ? "on" : ""}" data-act="rmToggle" data-k="studyAlarm"></div></div>
       <div class="set-row"><span>${t("al_tone")}</span><div style="display:flex;gap:6px;align-items:center"><select class="input sm" id="rmTone">${Object.keys(ALARM_TONES).map((k) => `<option value="${k}" ${k === (s.alarmTone || "bell") ? "selected" : ""}>${t("tone_" + k)}</option>`).join("")}</select>
         <button class="btn sm ghost" data-act="alTest" title="${t("al_test")}">${ic("play")}</button></div></div>

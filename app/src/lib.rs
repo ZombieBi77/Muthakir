@@ -816,7 +816,7 @@ async fn alarm_schedule(app: AppHandle, at_ms: i64, kind: String, title: String,
     use std::sync::atomic::Ordering;
     let gen = ALARM_GEN.fetch_add(1, Ordering::SeqCst) + 1;
     #[cfg(mobile)] // rings even if the phone closed the app meanwhile
-    native::timer(&app, Some(native::Planned { id: 1, at: at_ms, title: title.clone(), body: body.clone(), ring: true }));
+    native::timer(&app, Some(native::Planned { id: 1, at: at_ms, title: title.clone(), body: body.clone(), ring: true, open: "focus".into() }));
     std::thread::spawn(move || {
         loop {
             if ALARM_GEN.load(Ordering::SeqCst) != gen {
@@ -828,7 +828,7 @@ async fn alarm_schedule(app: AppHandle, at_ms: i64, kind: String, title: String,
             }
             std::thread::sleep(std::time::Duration::from_millis(left.clamp(50, 500) as u64));
         }
-        let r = reminders::Reminder { key: format!("timer|{gen}"), kind, title, body, subject_id: subject_id.unwrap_or_default() };
+        let r = reminders::Reminder { key: format!("timer|{gen}"), kind, title, body, subject_id: subject_id.unwrap_or_default(), open: String::new() };
         fire_alarm(&app, &r);
     });
     gen
@@ -954,6 +954,11 @@ fn reminder_loop(app: AppHandle) {
                 let d = store.data.lock().unwrap();
                 (reminders::due(&d, now), d.settings.study_alarm)
             };
+            // with a phone linked, study nudges go to the phone only (it is always at hand)
+            let mut due = due;
+            if cfg!(desktop) && !sync::Config::load(&store.dir).peer.is_empty() {
+                due.retain(|r| r.kind != "nudge");
+            }
             if !due.is_empty() {
                 for r in &due {
                     // review alarms (and the daily plan, if set) ring; the rest are notifications
@@ -988,7 +993,9 @@ fn plan_loop(app: AppHandle) {
             let data = store.data.lock().unwrap().clone();
             let now = chrono::Local::now().naive_local();
             // what reminders depend on; unchanged since last time → nothing to do
-            let sig = format!("{}{}", now.format("%Y-%m-%d %H"), serde_json::json!([data.settings, data.classes, data.exams, data.alarms, data.attendance, data.subjects, data.plan, data.done_sessions.len()]));
+            // (studying moves the day's nudges: the last page turned, to ten minutes)
+            let read = data.progress.values().map(|p| p.updated).max().unwrap_or(0) / 600_000;
+            let sig = format!("{}{}", now.format("%Y-%m-%d %H"), serde_json::json!([data.settings, data.classes, data.exams, data.alarms, data.attendance, data.subjects, data.lectures.iter().map(|l| (&l.status, l.done)).collect::<Vec<_>>(), data.plan, data.done_sessions.len(), data.focus.len(), read]));
             if sig == planned {
                 continue;
             }
@@ -1001,7 +1008,7 @@ fn plan_loop(app: AppHandle) {
                 .filter_map(|(i, (at, r))| {
                     let at = at.and_local_timezone(chrono::Local).earliest()?.timestamp_millis();
                     let ring = r.kind == "alarm" || (r.kind == "study" && study_alarm);
-                    Some(native::Planned { id: 100 + i as i32, at, title: r.title, body: r.body, ring })
+                    Some(native::Planned { id: 100 + i as i32, at, title: r.title, body: r.body, ring, open: r.open })
                 })
                 .collect();
             native::plan(&app, &items);
@@ -1287,6 +1294,18 @@ async fn set_bars(app: AppHandle, color: String, light: bool) {
     native::bars(&app, &color, light);
     #[cfg(desktop)]
     let _ = (app, color, light);
+}
+
+/// Phone: where the reminder the user tapped points ("lecture:<id>", "subject:<id>", "focus").
+#[tauri::command]
+fn take_open(app: AppHandle) -> String {
+    #[cfg(mobile)]
+    return native::take_open(&app);
+    #[cfg(desktop)]
+    {
+        let _ = app;
+        String::new()
+    }
 }
 
 /// Files shared to the app from Telegram, the gallery… (phone only).
@@ -1842,7 +1861,7 @@ pub fn run() {
             backup_set_auto, backup_run_auto, upsert_class, delete_class, set_attendance, upsert_semester,
             delete_semester, set_subject_grade, startup_hidden, autostart_get, autostart_set, test_notification, alarm_schedule, alarm_cancel,
             upsert_alarm, delete_alarm, yt_title, yt_channel, set_timetable_image, pick_avatar, check_update, install_update, set_progress, office_to_pdf, docx_html, pptx_deck,
-            upsert_video_note, delete_video_note, set_bars, take_shared, sync_info, sync_enable, sync_forget, sync_pair, sync_now
+            upsert_video_note, delete_video_note, set_bars, take_shared, take_open, sync_info, sync_enable, sync_forget, sync_pair, sync_now
         ])
         .run(tauri::generate_context!())
         .expect("error while running Muthakir");

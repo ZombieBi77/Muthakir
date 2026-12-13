@@ -66,6 +66,8 @@ pub struct Settings {
     pub branch: String,
     /// "HH:MM" evening reminder of tomorrow's classes ("prepare for tomorrow"), empty = off
     pub prep_reminder: String,
+    /// once or twice a day, at a random good moment, a nudge saying what to study
+    pub study_nudge: bool,
     /// open Word / PowerPoint as an exact PDF through Office when it is installed
     pub office_convert: bool,
 }
@@ -136,6 +138,7 @@ impl Default for Settings {
             section: String::new(),
             branch: String::new(),
             prep_reminder: "19:00".into(),
+            study_nudge: true,
             office_convert: true,
         }
     }

@@ -64,10 +64,12 @@ object Reminders {
     })
   }
 
-  fun show(c: Context, id: Int, title: String, body: String, ring: Boolean) {
+  fun show(c: Context, id: Int, title: String, body: String, ring: Boolean, open: String = "") {
     if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     channels(c)
-    val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+    // tapping it opens the app right where the reminder points (a lecture, a subject, the timer)
+    val tap = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("open", open)
+    val pi = PendingIntent.getActivity(c, id, tap, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val n = NotificationCompat.Builder(c, if (ring) ALARM else QUIET)
       .setSmallIcon(R.drawable.ic_notify)
       .setContentTitle(title)
@@ -75,7 +77,7 @@ object Reminders {
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setCategory(if (ring) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
-      .setContentIntent(open)
+      .setContentIntent(pi)
       .setAutoCancel(true)
       .build()
     NotificationManagerCompat.from(c).notify(id, n)
@@ -88,7 +90,7 @@ class ReminderReceiver : BroadcastReceiver() {
     val item = JSONObject(raw)
     // with the app on screen the ringing window is already there
     if (item.optBoolean("ring") && MainActivity.onScreen) return
-    Reminders.show(c, item.getInt("id"), item.getString("title"), item.getString("body"), item.optBoolean("ring"))
+    Reminders.show(c, item.getInt("id"), item.getString("title"), item.getString("body"), item.optBoolean("ring"), item.optString("open"))
   }
 }
 

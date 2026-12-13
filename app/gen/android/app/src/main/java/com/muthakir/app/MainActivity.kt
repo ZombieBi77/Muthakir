@@ -18,7 +18,7 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    if (savedInstanceState == null) keepShared(intent)
+    if (savedInstanceState == null) { keepShared(intent); keepOpen(intent) }
     val root = findViewById<View>(android.R.id.content)
     root.setBackgroundColor(Color.parseColor("#12141f"))
     // keep clear of the status bar, the navigation bar, the camera hole and the keyboard
@@ -43,6 +43,17 @@ class MainActivity : TauriActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     keepShared(intent)
+    keepOpen(intent)
+  }
+
+  /** A tapped reminder: remember where it points; the page picks it up (window.__open). */
+  private fun keepOpen(i: Intent?) {
+    if (i == null) return
+    val t = i.getStringExtra("open")
+    if (t.isNullOrEmpty()) return
+    i.removeExtra("open")
+    openTarget = t
+    web?.evaluateJavascript("window.__open && window.__open()", null)
   }
 
   /** "Share → Muthakir" from Telegram, the gallery, a browser… */
@@ -72,5 +83,6 @@ class MainActivity : TauriActivity() {
 
   companion object {
     @Volatile var onScreen = false
+    @Volatile var openTarget: String? = null
   }
 }

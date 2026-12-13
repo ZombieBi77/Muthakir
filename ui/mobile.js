@@ -13,7 +13,11 @@ const Mobile = {
       const shared = async () => { for (const f of await api("take_shared").catch(() => [])) Inbox.push(f); };
       window.__shared = shared;
       shared();
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) { shared(); Sync.auto(); } });
+      // a tapped reminder opens the lecture / subject / timer it is about
+      const opened = async () => { const t = await api("take_open").catch(() => ""); if (t) goTarget(t); };
+      window.__open = opened;
+      opened();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) { shared(); opened(); Sync.auto(); } });
     }
     this.pinch();
     this.swipe();

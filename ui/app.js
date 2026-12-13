@@ -631,6 +631,20 @@ function closeModal() {
   back.classList.add("closing");
   setTimeout(() => back.remove(), anim() ? 200 : 0);
 }
+/** Opens what a reminder points at: "lecture:<id>", "subject:<id>" or "focus". */
+function goTarget(target) {
+  const [kind, id] = String(target).split(/:(.*)/s);
+  closeModal();
+  if (typeof Reader !== "undefined" && Reader.isOpen()) Reader.close();
+  if (kind === "focus") { st.view = "focus"; return renderAll(true); }
+  const l = kind === "lecture" ? D.lectures.find((x) => x.id === id) : null;
+  const sid = l ? l.subjectId : id;
+  if (!subj(sid)) return;
+  st.view = "subject"; st.subjectId = sid; st.tab = "lectures";
+  renderAll(true);
+  if (l) openDrawer(l.id, "files");
+}
+
 function confirmBox(msg, detail, yes) {
   return new Promise((res) => {
     const m = openModal(`<h2>${esc(msg)}</h2>${detail ? `<p class="muted">${esc(detail)}</p>` : ""}<div class="actions"><button class="btn" id="cNo">${t("cancel")}</button><button class="btn primary" id="cYes" style="background:var(--danger);box-shadow:none">${yes ? esc(yes) : ic("trash") + t("delete")}</button></div>`);
