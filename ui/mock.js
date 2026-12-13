@@ -40,12 +40,12 @@ const Mock = {
         }
         case "upsert_semester": {
           const m = d.semesters.find((x) => x.id === a.semester.id && a.semester.id);
-          if (m) return Object.assign(m, { name: a.semester.name, archived: a.semester.archived });
+          if (m) return Object.assign(m, { name: a.semester.name, archived: a.semester.archived, stage: a.semester.stage || 0, ministerial: !!a.semester.ministerial });
           if (a.archiveOthers) d.semesters.forEach((x) => (x.archived = true));
           const n = { ...a.semester, id: this.id(), archived: false, created: Date.now() }; d.semesters.push(n); return n;
         }
         case "delete_semester": if (d.subjects.some((s) => s.semesterId === a.id)) throw "semester has subjects"; d.semesters = d.semesters.filter((m) => m.id !== a.id); return null;
-        case "set_subject_grade": Object.assign(d.subjects.find((s) => s.id === a.subjectId), { semesterId: a.semesterId, credits: a.credits, finalGrade: a.finalGrade }); return null;
+        case "set_subject_grade": Object.assign(d.subjects.find((s) => s.id === a.subjectId), { semesterId: a.semesterId, credits: a.credits, finalGrade: a.finalGrade }, a.marks ? { marks: a.marks } : {}); return null;
         case "startup_hidden": return false;
         case "upsert_video_note": { d.videoNotes ||= []; const e = d.videoNotes.find((x) => x.id === a.note.id && a.note.id); if (e) { e.text = a.note.text; return e; } const n = { ...a.note, id: this.id(), created: Date.now(), image: a.image ? "data:image/jpeg;base64," + a.image : "" }; d.videoNotes.push(n); return n; }
         case "delete_video_note": d.videoNotes = (d.videoNotes || []).filter((x) => x.id !== a.id); return null;

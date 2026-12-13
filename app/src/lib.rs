@@ -123,7 +123,7 @@ fn ensure_semester(d: &mut Data) -> bool {
     let mut changed = false;
     if d.semesters.is_empty() {
         let name = if d.settings.lang == "en" { "Current semester" } else { "الفصل الحالي" };
-        d.semesters.push(Semester { id: new_id(), name: name.into(), archived: false, created: now_ms() });
+        d.semesters.push(Semester { id: new_id(), name: name.into(), archived: false, created: now_ms(), stage: d.settings.stage.min(6), ministerial: false });
         changed = true;
     }
     let cur = current_semester(d);
@@ -654,6 +654,8 @@ fn upsert_semester(store: State<Store>, mut semester: Semester, archive_others: 
         if let Some(m) = d.semesters.iter_mut().find(|m| m.id == semester.id && !semester.id.is_empty()) {
             m.name = semester.name.clone();
             m.archived = semester.archived;
+            m.stage = semester.stage.min(6);
+            m.ministerial = semester.ministerial;
             return Ok(m.clone());
         }
         if archive_others {
@@ -680,7 +682,7 @@ fn delete_semester(store: State<Store>, id: String) -> R<()> {
 }
 
 #[tauri::command]
-fn set_subject_grade(store: State<Store>, subject_id: String, semester_id: String, credits: f64, final_grade: Option<f64>) -> R<()> {
+fn set_subject_grade(store: State<Store>, subject_id: String, semester_id: String, credits: f64, final_grade: Option<f64>, marks: Option<model::Marks>) -> R<()> {
     store.mutate(|d| {
         if !d.semesters.iter().any(|m| m.id == semester_id) {
             return Err("semester not found".into());
@@ -689,6 +691,10 @@ fn set_subject_grade(store: State<Store>, subject_id: String, semester_id: Strin
         s.semester_id = semester_id;
         s.credits = credits.clamp(0.0, 30.0);
         s.final_grade = final_grade.map(|g| g.clamp(0.0, 100.0));
+        if let Some(m) = marks {
+            let c = |v: Option<f64>| v.map(|x| x.clamp(0.0, 100.0));
+            s.marks = model::Marks { coursework: c(m.coursework), exam: c(m.exam), t1a: c(m.t1a), t1b: c(m.t1b), mid: c(m.mid), t2a: c(m.t2a), t2b: c(m.t2b), ..m };
+        }
         Ok(())
     })
 }

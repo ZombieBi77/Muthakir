@@ -68,6 +68,14 @@ pub struct Settings {
     pub prep_reminder: String,
     /// once or twice a day, at a random good moment, a nudge saying what to study
     pub study_nudge: bool,
+    /// university grading: "annual" | "courses" | "bologna" (schools have their own)
+    pub grade_system: String,
+    /// years in the degree (2, 4, 5 or 6): sets each year's share of the graduation average
+    pub study_years: u32,
+    /// coursework's share of a university mark (30–50)
+    pub coursework_max: f64,
+    /// school, ministerial years: how much of the yearly mark (السعي) counts, in percent
+    pub ministerial_share: f64,
     /// open Word / PowerPoint as an exact PDF through Office when it is installed
     pub office_convert: bool,
 }
@@ -139,6 +147,10 @@ impl Default for Settings {
             branch: String::new(),
             prep_reminder: "19:00".into(),
             study_nudge: true,
+            grade_system: "annual".into(),
+            study_years: 4,
+            coursework_max: 40.0,
+            ministerial_share: 0.0,
             office_convert: true,
         }
     }
@@ -171,8 +183,26 @@ pub struct Subject {
     pub semester_id: String,
     /// units / credit hours (0 = not set, counted as 1)
     pub credits: f64,
-    /// final mark out of 100 once the result is out
+    /// final mark out of 100 once the result is out (worked out from `marks` when they are filled)
     pub final_grade: Option<f64>,
+    /// the parts the final mark is made of, as the Iraqi systems count them
+    pub marks: Marks,
+}
+
+/// University: coursework (السعي) + final exam, second round. School: two monthly exams per
+/// term, the mid-year exam, the final. Every part is optional.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Marks {
+    pub coursework: Option<f64>,
+    pub exam: Option<f64>,
+    /// passed in the second round (الدور الثاني): 10 marks off, never below 50
+    pub second_round: bool,
+    pub t1a: Option<f64>,
+    pub t1b: Option<f64>,
+    pub mid: Option<f64>,
+    pub t2a: Option<f64>,
+    pub t2b: Option<f64>,
 }
 
 /// One class in the weekly timetable.
@@ -201,6 +231,10 @@ pub struct Semester {
     pub name: String,
     pub archived: bool,
     pub created: i64,
+    /// which study year it belongs to (1…6), for the graduation average; 0 = not set
+    pub stage: u32,
+    /// school: a ministerial year (السادس الابتدائي، الثالث المتوسط، السادس الإعدادي)
+    pub ministerial: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]

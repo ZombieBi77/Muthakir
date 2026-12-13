@@ -125,3 +125,17 @@ body.mobile { font-size: 15px; overscroll-behavior: none; }
 .mobile .sv-side { width: 100%; height: 112px; flex-direction: row; overflow: auto hidden; border: 0; border-top: 1px solid var(--border); padding: 8px; } .mobile .sv-th { width: 136px; flex: none; }
 .mobile .sv-nav .btn { height: 44px; } .mobile .doc-page { padding: 22px 16px; font-size: 11.5pt; } .mobile .doc-scroll { padding: 10px 8px 40px; }
 .mobile .nav-arrow { opacity: .55; }
+.mobile .sg-table[style*="--cols"] .sg-row { grid-template-columns: var(--cols); }
+.mobile .gs-head { width: 100%; } .mobile .gs-target { justify-content: center; }
+/* phones: every subject is a small card of labelled boxes instead of a wide table */
+.mobile .sg-scroll { overflow: visible; }
+.mobile .sg-table[style*="--cols"] { min-width: 0; gap: 10px; }
+.mobile .sg-table[style*="--cols"] .sg-row.sg-h { display: none; }
+.mobile .sg-table[style*="--cols"] .sg-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 10px; background: var(--surface2); border-radius: 12px; }
+.mobile .sg-table[style*="--cols"] .sg-n { grid-column: 1 / -1; position: static; background: none; }
+.mobile .sg-table[style*="--cols"] .sg-c { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mobile .sg-table[style*="--cols"] .sg-c > small { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile .sg-table[style*="--cols"] .sg-c:has(select) { grid-column: span 2; }
+.mobile .sg-table[style*="--cols"] .sg-band { align-self: end; }
+.mobile .sg-table[style*="--cols"] .sg-row select { grid-column: auto; }
+.mobile .sg-table[style*="--cols"] .sg-c:has(input[type=checkbox]) { align-items: center; }
