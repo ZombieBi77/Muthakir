@@ -48,7 +48,7 @@ fn rebuild_xref(b: &[u8]) -> Option<Vec<u8>> {
         }
     }
     let t = b.windows(7).rposition(|w| w == b"trailer")?;
-    let dict = &b[t + 7..find(b, t, b"startxref")?];
+    let dict = &b[t + 7..find(b, t, b"startxref").unwrap_or(b.len())];
     find(dict, 0, b"/Root")?;
     let dict = String::from_utf8_lossy(dict).contains("/Prev").then(|| {
         let mut d = dict.to_vec();

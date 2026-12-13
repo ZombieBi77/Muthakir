@@ -168,6 +168,21 @@ pub fn due(d: &Data, now: NaiveDateTime) -> Vec<Reminder> {
     out
 }
 
+/// Everything that will be due in the next `days`, with its minute, for systems that must be
+/// told in advance (Android). Plays the clock forward through the very same rules.
+#[cfg_attr(desktop, allow(dead_code))]
+pub fn upcoming(mut d: Data, from: NaiveDateTime, days: i64) -> Vec<(NaiveDateTime, Reminder)> {
+    let mut out = vec![];
+    for m in 1..=days * 24 * 60 {
+        let at = from + Duration::minutes(m);
+        for r in due(&d, at) {
+            d.reminded.insert(r.key.clone(), at.and_utc().timestamp_millis());
+            out.push((at, r));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

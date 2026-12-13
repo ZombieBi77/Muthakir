@@ -158,7 +158,7 @@ const VideoView = {
   open(file, startAt) {
     this.file = file; this.pending = null;
     const el = (this.el = viewerShell("videoview", file, `<button class="btn sm ghost" id="vvToggle">${ic("note")}${t("vn_title")}</button>`, `<div class="vv-wrap">
-        <div class="vv">${file.linkId ? "" : `<video id="vvVideo" controls autoplay crossorigin="anonymous" src="${esc(fileSrc(file.path))}"></video>`}<div class="vv-marks" id="vvMarks"></div>
+        <div class="vv">${file.linkId ? "" : `<video id="vvVideo" controls autoplay playsinline crossorigin="anonymous" src="${esc(fileSrc(file.path))}"></video>`}<div class="vv-marks" id="vvMarks"></div>
           <div class="vv-ctl" id="vvCtl"><button data-by="-10" title="${t("vv_back")}">−10</button><button data-pp title="${t("vv_play")}">${ic("play")}</button><button data-by="10" title="${t("vv_fwd")}">+10</button>
             <span class="sep"></span><span class="muted">${t("vv_speed")}</span>${[0.75, 1, 1.25, 1.5, 2].map((r) => `<button data-rate="${r}" class="${r === 1 ? "on" : ""}">${r}×</button>`).join("")}</div></div>
         <aside class="vn" id="vnPanel">${file.list ? YTSide.html() : ""}<div class="vn-head"><b>${ic("note")} ${t("vn_title")}</b><span class="count" id="vnCount"></span></div>
@@ -199,7 +199,7 @@ const VideoView = {
       this.renderNotes();
     });
     // some containers (e.g. certain .mkv) cannot be played by the built-in player
-    v.addEventListener("error", () => { if (file.linkId) return ytProblem(el, this.file, v.code); this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
+    v.addEventListener("error", () => { if (file.linkId) return ytProblem(el, this.file, v.code); if (!v.error) return; /* Android reports a false start, then plays */ this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
 
     // writing a note: the video waits, and the note keeps the moment the writing started
     const begin = () => { if (!this.pending) { this.pending = { time: v.currentTime, wasPlaying: !v.paused, shot: null }; v.pause(); this.paintPending(); } };

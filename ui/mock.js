@@ -118,6 +118,10 @@ const Mock = {
           if (i >= 0) { d.annotations[i] = { ...a.ann }; return d.annotations[i]; }
           const n = { ...a.ann, id: a.ann.id || this.id(), created: Date.now() }; d.annotations.push(n); return structuredClone(n);
         }
+        case "sync_info": return window._sync || { paired: false, peer: "", last: 0, code: "", qr: "" };
+        case "sync_enable": return (window._sync = { paired: true, peer: "", last: 0, code: "muthakir:1:x:1.1.1.1:1", qr: '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="2" y="2" width="6" height="6"/></svg>' });
+        case "take_shared": return [];
+        case "sync_now": return { got: 2, sent: 0, changed: true };
         case "yt_title": return "Video " + a.id;
         case "yt_channel": throw "preview";
         case "check_update": return window._noUpdate ? { current: "2.6.0", version: "" } : { current: "2.6.0", version: "2.7.0", notes: "## الجديد\n- **ميزة** أولى\n- ميزة ثانية", size: 29e6, page: "https://github.com", canInstall: true };

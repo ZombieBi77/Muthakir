@@ -4,7 +4,9 @@
    in a plain browser a small in-memory mock is used so the UI can be previewed. */
 
 const T = window.__TAURI__;
-const api = T ? (cmd, args) => T.core.invoke(cmd, args) : (cmd, args) => Mock.invoke(cmd, args || {});
+const MOBILE = /Android/i.test(navigator.userAgent);
+let onApi = null; // told about every command (sync uses it to notice changes)
+const api = (cmd, args) => { onApi?.(cmd); return T ? T.core.invoke(cmd, args) : Mock.invoke(cmd, args || {}); };
 const fileSrc = (p) => (T ? T.core.convertFileSrc(p) : p);
 
 let D = null;        // full data from backend

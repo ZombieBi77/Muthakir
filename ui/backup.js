@@ -25,7 +25,7 @@ function backupCard() {
         <div class="bk-btns"><button class="btn sm primary" data-act="bkExport" ${BK.busy ? "disabled" : ""}>${ic("download")}${t("bk_export")}</button>
         <button class="btn sm" data-act="bkImport" ${BK.busy ? "disabled" : ""}>${ic("upload")}${t("bk_restore")}</button></div>
       </div>
-      <div class="bk-box">
+      <div class="bk-box pc-only">
         <div class="bk-ic">${ic("clock")}</div>
         <b>${t("bk_auto")}</b><p class="muted">${t("bk_auto_hint")}</p>
         <div class="path ${folder ? "" : "muted"}">${esc(folder || t("bk_no_folder"))}</div>

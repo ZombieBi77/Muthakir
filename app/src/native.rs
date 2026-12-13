@@ -124,6 +124,11 @@ pub fn take_shared(app: &AppHandle) -> Vec<PathBuf> {
     call::<Paths>(app, "takeShared", json!({})).map(|p| p.paths).unwrap_or_default()
 }
 
+/// Colour behind the phone's status and navigation bars (follows the theme).
+pub fn bars(app: &AppHandle, color: &str, light: bool) {
+    let _ = call::<Done>(app, "bars", json!({ "color": color, "light": light }));
+}
+
 pub fn model(app: &AppHandle) -> String {
     call::<Name>(app, "model", json!({})).map(|n| n.name).unwrap_or_default()
 }

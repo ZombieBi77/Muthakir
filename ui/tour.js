@@ -9,7 +9,7 @@ const Tour = {
     { sel: '.nav-item[data-v="timetable"]', k: "timetable", icon: "🗓️" },
     { sel: '.nav-item[data-v="schedule"]', k: "schedule", icon: "⏱️" },
     { sel: '.nav-item[data-v="semesters"]', k: "semesters", icon: "🎓" },
-    { sel: ".sf-btns", k: "settings", icon: "⚙️" },
+    { sel: MOBILE ? "#mbMe" : ".sf-btns", k: "settings", icon: "⚙️" },
     { sel: null, k: "done", icon: "🚀" },
   ],
   i: 0,

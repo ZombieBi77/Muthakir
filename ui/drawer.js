@@ -28,7 +28,7 @@ function renderDrawer(animate) {
   const pdfs = of("files").filter((f) => f.kind === "pdf").length;
   if (st.dtab === "files") body = (pdfs >= 2 ? `<div class="tool-strip"><button class="btn sm" data-act="toolMerge" data-id="${l.id}">📚 ${t("merge_lecture_pdfs")}</button></div>` : "")
     + filesBlock(of("files"), target) + `<div class="hint">${ic("sparkle")}${t("paste_hint")}</div>`;
-  else if (st.dtab === "photos") body = `<div class="tool-strip"><button class="btn sm" data-act="wifiOpen" data-target="${tgj}">📱 ${t("wifi_btn")}</button>${of("photos").length ? `<button class="btn sm" data-act="toolImages" data-id="${l.id}">🖼️ ${t("images_to_pdf_btn")}</button>` : ""}</div>` + photosBlock(of("photos"), target);
+  else if (st.dtab === "photos") body = `<div class="tool-strip">${MOBILE ? `<button class="btn sm primary" data-act="camera" data-target="${tgj}">${ic("camera")}${t("take_photo")}</button>` : ""}<button class="btn sm" data-act="wifiOpen" data-target="${tgj}">📱 ${t("wifi_btn")}</button>${of("photos").length ? `<button class="btn sm" data-act="toolImages" data-id="${l.id}">🖼️ ${t("images_to_pdf_btn")}</button>` : ""}</div>` + photosBlock(of("photos"), target);
   else if (st.dtab === "audio") body = audioBlock(of("audio"), target);
   else if (st.dtab === "links") body = linksBlock(l);
   else if (st.dtab === "notes") body = `<textarea class="input" rows="16" data-autosave="notes" placeholder="${t("notes_ph")}">${esc(l.notes)}</textarea>

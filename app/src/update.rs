@@ -9,7 +9,7 @@ use std::time::Duration;
 
 pub const REPO: &str = "ZombieBi77/Muthakir";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const ASSET: &str = "Muthakir-Setup.exe";
+const ASSET: &str = if cfg!(target_os = "android") { "Muthakir.apk" } else { "Muthakir-Setup.exe" };
 
 #[derive(Serialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
@@ -62,7 +62,14 @@ fn from_release(v: &serde_json::Value, current: &str) -> Update {
     u
 }
 
+/// Android always asks the student before replacing the app, so it can always be offered.
+#[cfg(not(windows))]
+fn is_installed() -> bool {
+    true
+}
+
 /// The installed copy is the one the installer registered with Windows.
+#[cfg(windows)]
 fn is_installed() -> bool {
     use winreg::{enums::HKEY_CURRENT_USER, RegKey};
     let dir = RegKey::predef(HKEY_CURRENT_USER)
@@ -126,7 +133,7 @@ fn save_verified(mut from: impl Read, out: &Path, size: u64, sha256: &str, mut p
 }
 
 /// Downloads and verifies the newest installer. Returns its path.
-pub fn download(progress: impl FnMut(u64)) -> Result<PathBuf, String> {
+pub fn download(dir: &Path, progress: impl FnMut(u64)) -> Result<PathBuf, String> {
     let u = check()?;
     if u.version.is_empty() {
         return Err("already up to date".into());
@@ -134,8 +141,7 @@ pub fn download(progress: impl FnMut(u64)) -> Result<PathBuf, String> {
     if !u.url.starts_with(&format!("https://github.com/{REPO}/releases/download/")) {
         return Err("unexpected download address".into());
     }
-    let dir = std::env::temp_dir().join("muthakir-update");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let out = dir.join(ASSET);
     let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(40)).https_only(true).build();
     let r = agent.get(&u.url).set("User-Agent", "Muthakir-Updater").call().map_err(|e| e.to_string())?;
@@ -156,7 +162,7 @@ mod tests {
     #[test]
     fn release_is_offered_only_when_newer_and_complete() {
         let mut v = serde_json::json!({ "tag_name": "v9.1.0", "body": "جديد", "html_url": "https://x", "assets": [
-            { "name": "Muthakir-Setup.exe", "size": 5, "browser_download_url": "https://d", "digest": "sha256:AB" } ] });
+            { "name": ASSET, "size": 5, "browser_download_url": "https://d", "digest": "sha256:AB" } ] });
         let u = from_release(&v, "2.6.0");
         assert_eq!((u.version.as_str(), u.size, u.sha256.as_str()), ("9.1.0", 5, "ab"));
         assert!(from_release(&v, "9.1.0").version.is_empty());

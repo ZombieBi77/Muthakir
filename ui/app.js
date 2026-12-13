@@ -10,11 +10,13 @@ async function boot() {
     console.error(e);
     D = Mock.empty();
   }
+  Mobile.boot();
   applyPrefs();
   wireChrome();
+  await Sync.load();
   renderAll(true);
   // started by Windows at sign-in → stay in the tray (reminders still run)
-  if (T && !(await api("startup_hidden").catch(() => false))) T.window.getCurrentWindow().show().catch(() => {});
+  if (T && !MOBILE && !(await api("startup_hidden").catch(() => false))) T.window.getCurrentWindow().show().catch(() => {});
   setTimeout(() => {
     $("#splash").classList.add("hide");
     setTimeout(() => $("#splash").remove(), 600);
@@ -22,6 +24,7 @@ async function boot() {
     else if (!D.settings.tourDone) setTimeout(() => Tour.start(), 700); // existing users get the tour once too
   }, anim() ? 1300 : 50);
   Updater.start();
+  Sync.start();
   setInterval(tickCountdowns, 1000);
   setInterval(async () => { // the day rolls over → regenerate the plan
     if (SCHED[0] && SCHED[0].date !== todayStr()) { await refresh(); renderAll(false); }
@@ -70,6 +73,7 @@ function applyPrefs() {
 }
 
 function renderAll(animate) {
+  Mobile.paint();
   renderSidebar();
   renderMain(animate);
   if (st.lectureId) renderDrawer(false);
@@ -77,7 +81,7 @@ function renderAll(animate) {
 
 // ───────────────────────── chrome: window, search, drag-drop, shortcuts ─────────────────────────
 function wireChrome() {
-  if (T) {
+  if (T && !MOBILE) {
     const w = T.window.getCurrentWindow();
     $("#wMin").onclick = () => w.minimize();
     $("#wMax").onclick = () => w.toggleMaximize();
@@ -88,6 +92,8 @@ function wireChrome() {
       else if (p.type === "leave") $("#dropOverlay").classList.remove("show");
       else if (p.type === "drop") { $("#dropOverlay").classList.remove("show"); dropFiles(p.paths || []); }
     });
+  }
+  if (T) {
     // background full-text indexing of PDFs / Word / PowerPoint
     T.event.listen("index-progress", (e) => {
       const [d, tot] = e.payload, pill = $("#indexPill");
@@ -505,7 +511,7 @@ function themeCard(id, name, on) {
     <div class="nm" style="background:var(--surface);color:var(--text)"><span>${name}</span>${on ? `<span style="color:var(--accent)">✓</span>` : ""}</div></div>`;
 }
 
-const SET_TABS = [["account", "user"], ["look", "palette"], ["study", "clock"], ["files", "db"], ["system", "zap"]];
+const SET_TABS = [["account", "user"], ["look", "palette"], ["study", "clock"], ["files", "db"], ["sync", "link"], ["system", "zap"]];
 function viewSettings() {
   const s = D.settings, tab = st.setTab || "account";
   const body = {
@@ -523,18 +529,19 @@ function viewSettings() {
     study: () => `<div class="card"><h3>${ic("clock")}${t("settings_study")}</h3>
         <div class="field"><label>${t("daily_hours")}: <b id="hrsLbl">${fmtMin(s.dailyMinutes)}</b></label><input type="range" min="30" max="720" step="30" value="${s.dailyMinutes}" id="setHours"></div>
         <div class="field" style="margin:0"><label>${t("rest_days")}</label><div class="chips">${L.wd.map((w, i) => `<div class="chip ${s.restDays.includes(i) ? "on" : ""}" data-act="toggleRest" data-i="${i}">${w}</div>`).join("")}</div></div></div>
-      <div class="card"><h3>${ic("file")}${t("office_title")}</h3>
+      <div class="card pc-only"><h3>${ic("file")}${t("office_title")}</h3>
         <div class="set-row"><span>${t("office_convert_lbl")}<small class="muted rm-sub">${t("office_convert_hint")}</small></span><div class="switch ${s.officeConvert !== false ? "on" : ""}" data-act="toggleOffice"></div></div></div>
       <div class="card"><h3>${ic("bell")}${t("nav_alerts")}</h3><p class="muted" style="margin-top:0">${t("alerts_sub")}</p>
         <button class="btn" data-act="nav" data-v="alerts" data-tab="1">${ic("bell")}${t("nav_alerts")}</button></div>`,
-    files: () => `<div class="card"><h3>${ic("download")}${t("settings_watch")}</h3>
+    files: () => `<div class="card pc-only"><h3>${ic("download")}${t("settings_watch")}</h3>
         <div class="set-row"><span>${t("watch_on")}</span><div class="switch ${s.watchEnabled !== false ? "on" : ""}" data-act="toggleWatch"></div></div>
         <div class="field" style="margin-top:8px"><label>${t("watch_folder")}</label><div class="path" id="watchPath">…</div></div>
         <div style="display:flex;gap:8px"><button class="btn sm" data-act="pickWatchFolder">${ic("folder")}${t("change")}</button><button class="btn sm ghost" data-act="resetWatchFolder">${t("default_downloads")}</button></div></div>
-      <div class="card"><h3>${ic("db")}${t("settings_data")}</h3>
+      <div class="card pc-only"><h3>${ic("db")}${t("settings_data")}</h3>
         <div class="field"><label>${t("data_folder")}</label><div class="path" id="dataPath">…</div></div>
         <button class="btn sm" data-act="openDataDir">${ic("folder")}${t("open")}</button></div>
       ${backupCard()}`,
+    sync: () => Sync.cardHTML(),
     system: () => `${Updater.cardHTML()}${systemCard()}
       <div class="card"><h3>${ic("sparkle")}${t("tour_replay")}</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="startTour">${ic("sparkle")}${t("tour_replay")}</button><button class="btn sm ghost" data-act="rerunSetup">${t("rerun_setup")}</button></div></div>`,
@@ -972,7 +979,7 @@ const Actions = {
   toggleAnim: async (el) => { await saveSettings({ animations: !D.settings.animations }); el.classList.toggle("on"); applyPrefs(); },
   toggleSounds: async (el) => { await saveSettings({ sounds: D.settings.sounds === false }); el.classList.toggle("on"); if (D.settings.sounds) Sound.done(); },
   editAvatar: () => avatarForm(),
-  setTab: (el) => { st.setTab = el.dataset.k; renderMain(false); },
+  setTab: (el) => { st.setTab = el.dataset.k; renderMain(false); $(".hub-tabs .on")?.scrollIntoView({ inline: "center", block: "nearest" }); },
   setStage: async (el) => {
     const n = +el.dataset.n, v = D.settings.stage === n ? 0 : n;
     await saveSettings({ stage: v });

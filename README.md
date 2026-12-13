@@ -1,10 +1,10 @@
 # مُذاكِر — Muthakir
 
-منظّم دراسة ومحاضرات للطلاب بكل المراحل، يشتغل على Windows 10 و 11 وبدون إنترنت.
+منظّم دراسة ومحاضرات للطلاب بكل المراحل، يشتغل بدون إنترنت على Windows 10 و 11، وعلى أندرويد 8 فما فوق، ومواد الطالب تتزامن بين الجهازين.
 
-**[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)** ← ملف `Muthakir-Setup.exe`. البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
+**[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)**: ملف `Muthakir-Setup.exe` للحاسبة، وملف `Muthakir.apk` للجوال (أندرويد يطلب السماح بالتثبيت من المتصفح أول مرة). البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
 
-*Muthakir is an offline study and lecture organizer for Windows (Arabic and English), built with Rust and Tauri 2.*
+*Muthakir is an offline study and lecture organizer for Windows and Android (Arabic and English) with private Wi-Fi sync, built with Rust and Tauri 2.*
 
  الواجهة الخلفية مكتوبة بلغة **Rust** (Tauri 2)، والواجهة HTML/CSS/JS.
 
@@ -30,6 +30,7 @@
 - **الكتابة والتحديد على PDF** (من 2.5): تحديد بألوان لها معنى (مهم، تعريف، قانون، سؤال امتحان) حتى على الملازم المصوّرة، ونص، وقلم، وممحاة، وتراجع، وحفظ نسخة PDF بيها كل الإضافات.
 - **التحديث من داخل البرنامج** (من 2.6)، وصورة شخصية من الجهاز، وبحث بأي كلمة أو جزء منها.
 - **يوتيوب داخل البرنامج** (من 2.7): الفيديوهات وقوائم التشغيل والقنوات تشتغل من داخل المادة، مع ملاحظات بدقيقتها وسرعة وتكملة من آخر مكان.
+- **تطبيق الجوال والمزامنة** (من 2.8): نفس البرنامج على أندرويد، مع تصوير السبورة، ومشاركة الملفات من تيليجرام مباشرة، وتذكيرات تطلع والتطبيق مسدود. الإعدادات ← المزامنة: يمسح الجوال كود QR مرة وحدة، وبعدها يتزامن الجهازان على نفس الوايفاي بدون حساب. كل شي ينتقل مشفّر (XChaCha20-Poly1305)، والتعديلات على الجهازين تندمج بدل ما تنمسح.
 - **مثبّت مخصّص بانميشن** (Rust + WebView): ترحيب ← خيارات ← تثبيت مع شريط تقدّم ← انتهاء. ينشئ الاختصارات، ويسجّل البرنامج في "التطبيقات" في Windows، ويضيف أداة إزالة.
 
 ## البناء
@@ -47,8 +48,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## البنية
 ```
-app/        تطبيق Tauri (Rust): main.rs (الأوامر والتخزين)، schedule.rs (الجدول)، search.rs (البحث)،
-            index.rs (فهرسة الملفات)، backup.rs (النسخ الاحتياطي)، update.rs (التحديثات)، reminders.rs (التذكيرات)، pdftools.rs، watch.rs، wifi.rs، focus.rs
+app/        تطبيق Tauri (Rust): lib.rs (الأوامر والتخزين)، schedule.rs (الجدول)، search.rs (البحث)،
+            index.rs (فهرسة الملفات)، backup.rs (النسخ الاحتياطي)، update.rs (التحديثات)، sync.rs (المزامنة)، native.rs (الأندرويد)، reminders.rs (التذكيرات)، pdftools.rs، watch.rs، wifi.rs، focus.rs
 ui/         واجهة البرنامج: core.js (الأدوات المشتركة)، app.js (التشغيل والصفحات الرئيسية)، subject.js،
             drawer.js، reader.js، focus.js، tools.js، backup.js، timetable.js، semesters.js، onboard.js، mock.js (بيانات المعاينة)
 setup/      المثبّت (Rust) + واجهته المتحركة
@@ -63,7 +64,8 @@ tools/      توليد الأيقونة وخادم المعاينة
 ## نشر إصدار جديد
 1. ارفع الرقم في `app/Cargo.toml` و `setup/Cargo.toml` وملفي `tauri.conf.json`.
 2. شغّل `build.ps1`.
-3. سوّي Release بوسم مثل `v2.7.0` وارفع وياه `dist\Muthakir-Setup.exe` بنفس الاسم. النسخ القديمة تشوفه خلال 6 ساعات أو عند فتحها.
+3. شغّل `build-android.ps1` (يحتاج Android SDK و NDK و JDK 17 و `cargo install tauri-cli`). احتفظ بنسخة من مفتاح التوقيع في `%USERPROFILE%\Android\muthakir-key`: بدونه الجوالات ترفض التحديث.
+4. سوّي Release بوسم مثل `v2.8.0` وارفع وياه `dist\Muthakir-Setup.exe` و `dist\Muthakir.apk` بنفس الأسماء. النسخ القديمة تشوفه خلال 6 ساعات أو عند فتحها.
 
 ## مكتبات خارجية
 [PDF.js](https://mozilla.github.io/pdf.js/) من Mozilla (Apache 2.0) موجودة في `ui/vendor/pdfjs`.

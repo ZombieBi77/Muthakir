@@ -28,7 +28,7 @@ function segDist(px, py, [ax, ay], [bx, by]) {
 }
 
 Object.assign(Reader, {
-  tool: "select", hlColor: HL_COLORS[0], inkColor: INK_COLORS[0], txSize: 2, penSize: 1,
+  tool: "select", hlColor: HL_COLORS[0], inkColor: INK_COLORS[0], txSize: MOBILE ? 3 : 2, penSize: 1,
 
   resetTools() { this.tool = "select"; this.undoStack = []; this.ed = null; this.drag = null; this.filter = ""; this.crops = {}; },
 
@@ -197,6 +197,9 @@ Object.assign(Reader, {
   onDown(e) {
     if (e.button !== 0) return;
     const sc = $("#rdScroll"), pg = e.target.closest(".pg"), tx = e.target.closest(".tx"), ed = this.ed;
+    // a finger: the browser still moves the focus after this event, so typing starts at the click that follows
+    const typing = (fn) => { this.drag = { t: "none" }; if (e.pointerType === "touch") this.tap = fn; else fn(); };
+    this.tap = null;
     const grab = (d) => { this.drag = d; sc.setPointerCapture(e.pointerId); };
     if (ed && tx === ed.el) {
       if (e.target.closest(".tx-del")) {
@@ -211,15 +214,13 @@ Object.assign(Reader, {
     if (!pg || e.target.closest(".pg-notes") || !$(".ink-layer", pg)) return;
     const pt = this.at(e, pg), page = +pg.dataset.i + 1;
     if (tx && (this.tool === "select" || this.tool === "text")) {
-      this.drag = { t: "none" };
-      return this.editText(this.anns.find((a) => a.id === tx.dataset.tx), pg);
+      return typing(() => this.editText(this.anns.find((a) => a.id === tx.dataset.tx), pg));
     }
     if (this.tool === "text") {
-      this.drag = { t: "none" };
-      const w = 0.34, x = D.settings.lang === "en" ? Math.min(pt[0], 1 - w) : Math.max(0, pt[0] - w); // Arabic grows leftwards from the click
+      const w = MOBILE ? 0.5 : 0.34, x = D.settings.lang === "en" ? Math.min(pt[0], 1 - w) : Math.max(0, pt[0] - w); // Arabic grows leftwards from the click
       const size = TX_SIZES[this.txSize];
       const y = Math.max(0, pt[1] - size * TX_LINE * pg.clientWidth / pg.clientHeight / 2);
-      this.editText({ id: "", kind: "text", page, rects: [[r4(Math.max(0, x)), r4(y), w, 0]], text: "", color: this.inkColor, size }, pg);
+      typing(() => this.editText({ id: "", kind: "text", page, rects: [[r4(Math.max(0, x)), r4(y), w, 0]], text: "", color: this.inkColor, size }, pg));
     } else if (this.tool === "pen") {
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("stroke", this.inkColor);
@@ -230,6 +231,10 @@ Object.assign(Reader, {
     } else if (this.tool === "erase") {
       grab({ t: "erase", pg, gone: [] });
       this.onMove(e);
+    } else if (this.tool === "hl" && e.pointerType === "touch" && e.target.closest(".textLayer span")) {
+      // a finger doesn't select by dragging: do it ourselves
+      const c = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (c) grab({ t: "sel", pg, c });
     } else if (this.tool === "hl" && !e.target.closest(".textLayer span")) {
       const box = document.createElement("div");
       box.className = "hl-drag";
@@ -255,6 +260,9 @@ Object.assign(Reader, {
       d.gone.push(a);
       this.anns = this.anns.filter((x) => x !== a);
       this.drawAnns(a.page - 1);
+    } else if (d.t === "sel") {
+      const c = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (c && c.startContainer.parentElement?.closest(".textLayer")) getSelection().setBaseAndExtent(d.c.startContainer, d.c.startOffset, c.startContainer, c.startOffset);
     } else if (d.t === "area") {
       d.r = [Math.min(d.from[0], pt[0]), Math.min(d.from[1], pt[1]), Math.abs(pt[0] - d.from[0]), Math.abs(pt[1] - d.from[1])];
       d.box.style.cssText += `;left:${d.r[0] * 100}%;top:${d.r[1] * 100}%;width:${d.r[2] * 100}%;height:${d.r[3] * 100}%`;
@@ -276,21 +284,33 @@ Object.assign(Reader, {
     this.drag = null;
     if (!d) return;
     if (d.t === "pen") this.create({ kind: "ink", page: d.page, color: this.inkColor, size: PEN_SIZES[this.penSize], strokes: [d.pts.map(([x, y]) => [r4(x), r4(y)])] });
+    else if (d.t === "sel") this.onSelect();
     else if (d.t === "erase" && d.gone.length) this.drop(d.gone);
     else if (d.t === "area") {
       d.box.remove();
       if (d.r && d.r[2] * d.pg.clientWidth > 8 && d.r[3] * d.pg.clientHeight > 8) this.create({ page: d.page, color: this.hlColor, rects: [d.r.map(r4)] });
     }
   },
+  /** A second finger came down: it's a zoom, not a stroke. */
+  cancelDrag() {
+    const d = this.drag;
+    this.drag = null;
+    if (!d) return;
+    d.path?.remove();
+    d.box?.remove();
+    if (d.gone?.length) { this.anns.push(...d.gone); this.drawAnns(d.gone[0].page - 1); }
+    if (d.t === "sel") getSelection().removeAllRanges();
+  },
   bindTools() {
     const sc = $("#rdScroll");
     sc.addEventListener("pointerdown", (e) => this.onDown(e));
     sc.addEventListener("pointermove", (e) => this.onMove(e));
     sc.addEventListener("pointerup", () => this.onUp());
-    sc.addEventListener("pointercancel", () => this.onUp());
+    sc.addEventListener("pointercancel", () => { this.tap = null; this.onUp(); });
     sc.addEventListener("mousedown", (e) => { if (this.drag) e.preventDefault(); }); // no text selection while drawing
     $("#rdTools").addEventListener("mousedown", (e) => e.preventDefault()); // keep typing while changing colour
     sc.addEventListener("click", (e) => { // a click on a highlight opens its note
+      if (this.tap) { const fn = this.tap; this.tap = null; return fn(); }
       const pg = e.target.closest(".pg");
       if (this.tool !== "select" || !pg || this.ed || e.target.closest(".tx,[data-ann]") || getSelection().toString()) return;
       const a = this.hit(pg, this.at(e, pg), [""]);

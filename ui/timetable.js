@@ -208,7 +208,7 @@ function viewAlerts() {
 /** Tray + start-with-Windows (Settings → System). */
 function systemCard() {
   const s = D.settings;
-  return `<div class="card"><h3>${ic("zap")}${t("settings_system")}</h3>
+  return `<div class="card pc-only"><h3>${ic("zap")}${t("settings_system")}</h3>
     <div class="set-row"><span>${t("rm_tray")}<small class="muted rm-sub">${t("rm_tray_hint")}</small></span><div class="switch ${s.closeToTray !== false ? "on" : ""}" data-act="rmToggle" data-k="closeToTray"></div></div>
     <div class="set-row"><span>${t("rm_autostart")}<small class="muted rm-sub">${t("rm_autostart_hint")}</small></span><div class="switch" id="rmAuto" data-act="rmAutostart"></div></div>
   </div>`;

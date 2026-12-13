@@ -92,6 +92,12 @@ fn media(z: &mut Zip, part: &str, dir: &Path) -> String {
 
 /// Exact PDF through the installed Word / PowerPoint. Fails (so the caller falls back to
 /// the built-in readers) when Office isn't installed or the conversion takes too long.
+#[cfg(not(windows))]
+pub fn to_pdf(_src: &Path, _out: &Path) -> R<()> {
+    Err("no Office here".into())
+}
+
+#[cfg(windows)]
 pub fn to_pdf(src: &Path, out: &Path) -> R<()> {
     use base64::Engine;
     use std::os::windows::process::CommandExt;

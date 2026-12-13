@@ -8,7 +8,11 @@ const Updater = {
     if (this.busy) return;
     try {
       this.info = await api("check_update");
-      if (this.info.version) { renderSidebar(); if (manual) this.open(); }
+      if (this.info.version) {
+        renderSidebar(); Mobile.paint();
+        const seen = localStorage.getItem("upd-seen") === this.info.version; // the phone has no sidebar card: show the window once
+        if (manual || (MOBILE && !seen)) { localStorage.setItem("upd-seen", this.info.version); this.open(); }
+      }
       else if (manual) toast(t("upd_latest", { v: this.info.current }));
     } catch (e) { if (manual) toast(t("upd_offline"), true); else console.warn(e); }
     this.paintCard();
@@ -52,8 +56,8 @@ const Updater = {
       this.busy = true;
       $("#updBtns", m).hidden = true;
       $("#updProg", m).hidden = false;
-      try { await api("install_update"); } // the app closes itself here
-      catch (e) { console.error(e); closeModal(); toast(t("upd_failed"), true); }
+      try { await api("install_update"); if (MOBILE) closeModal(); } // a computer closes the app here; a phone asks to install
+      catch (e) { console.error(e); closeModal(); toast(t(/permission/.test(String(e)) ? "upd_perm" : "upd_failed"), true); }
       this.busy = false;
     };
   },

@@ -13,7 +13,7 @@ const Onboard = {
     el.innerHTML = `
       <div class="bg-orb" style="width:420px;height:420px;background:var(--accent);top:-120px;inset-inline-start:-80px"></div>
       <div class="bg-orb" style="width:360px;height:360px;background:var(--accent2);bottom:-120px;inset-inline-end:-60px;animation-delay:-5s"></div>
-      <div class="ob-drag" data-tauri-drag-region><div class="win-btns"><button id="obMin">${ic("min")}</button><button class="close" id="obClose">${ic("x")}</button></div></div>
+      <div class="ob-drag pc-only" data-tauri-drag-region><div class="win-btns"><button id="obMin">${ic("min")}</button><button class="close" id="obClose">${ic("x")}</button></div></div>
       <div class="ob-card"><div class="ob-steps" id="obSteps"></div><div class="ob-stage" id="obStage"></div><div class="ob-nav" id="obNav"></div></div>`;
     document.body.appendChild(el);
     if (T) { $("#obMin").onclick = () => T.window.getCurrentWindow().minimize(); $("#obClose").onclick = () => T.window.getCurrentWindow().close(); }
@@ -25,7 +25,8 @@ const Onboard = {
     const pages = [
       () => `<img src="logo.png" class="ob-logo" alt=""><div class="stagger"><h1 class="grad-text">${t("ob_welcome")}</h1><p class="sub">${t("ob_welcome_sub")}</p>
         <div class="muted" style="margin-bottom:10px;font-weight:600">${t("ob_choose_lang")}</div>
-        <div class="lang-cards" style="max-width:380px;margin:0 auto"><div class="lang-card ${v.lang === "ar" ? "on" : ""}" data-l="ar"><b>العربية</b><span class="muted">Arabic</span></div><div class="lang-card ${v.lang === "en" ? "on" : ""}" data-l="en"><b>English</b><span class="muted">الإنجليزية</span></div></div></div>`,
+        <div class="lang-cards" style="max-width:380px;margin:0 auto"><div class="lang-card ${v.lang === "ar" ? "on" : ""}" data-l="ar"><b>العربية</b><span class="muted">Arabic</span></div><div class="lang-card ${v.lang === "en" ? "on" : ""}" data-l="en"><b>English</b><span class="muted">الإنجليزية</span></div></div>
+        ${MOBILE ? `<button class="btn" id="obSync" style="margin-top:22px">${ic("sync")}${t("ob_have_pc")}</button>` : ""}</div>`,
       () => `<div class="stagger"><h1>${t("ob_theme")}</h1><p class="sub">${t("ob_theme_sub")}</p><div class="themes">${THEMES.slice(0, 12).map(([id, n]) => themeCard(id, n, v.theme === id)).join("")}</div></div>`,
       () => `<div class="stagger acc">
         <h1>${t("acc_title")}</h1><p class="sub">${t("acc_sub")}</p>
@@ -50,6 +51,7 @@ const Onboard = {
     const last = this.step === N - 1;
     $("#obNav").innerHTML = `<button class="btn ghost" id="obPrev" style="visibility:${this.step ? "visible" : "hidden"}">${t("prev")}</button>
       <button class="btn primary" id="obNext">${last ? ic("sparkle") + t("ob_start") : t("next")}</button>`;
+    if ($("#obSync")) $("#obSync").onclick = async () => { await saveSettings({ onboarded: true, tourDone: true }); $("#onboard").remove(); go2("sync"); };
     $("#obPrev").onclick = () => { this.collect(); this.step--; this.render("prev"); };
     $("#obNext").onclick = () => {
       this.collect();

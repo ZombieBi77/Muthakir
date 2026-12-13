@@ -2,9 +2,10 @@
 <html lang="ar" dir="rtl" data-theme="midnight">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>مُذاكِر — Muthakir</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="mobile.css" />
 </head>
 <body>
   <div class="splash" id="splash">
@@ -28,6 +29,8 @@
       <div class="drag" data-tauri-drag-region></div>
       <div class="index-pill" id="indexPill"></div>
       <div class="focus-widget" id="focusWidget" data-act="openFocus"><div class="fw-ring"></div><span class="fw-s"></span><span class="fw-t">00:00</span></div>
+      <button id="mbSync" hidden><svg class="i"><use href="#i-sync" /></svg></button>
+      <button id="mbMe"></button>
       <div class="win-btns">
         <button id="wMin" title="—"><svg class="i"><use href="#i-min" /></svg></button>
         <button id="wMax" title="□"><svg class="i"><use href="#i-max" /></svg></button>
@@ -70,6 +73,8 @@
     <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.500-5.500z"/></symbol>
     <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M20 20H8l-5-5a2 2 0 0 1 0-2.800L12.200 3a2 2 0 0 1 2.800 0l5.500 5.500a2 2 0 0 1 0 2.800L12 20M7.500 8L16 16.500"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.200L3 16M3 12a9 9 0 0 1 15.500-6.200L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6M7 13h10M7 17h6"/></symbol>
@@ -118,6 +123,8 @@
   <script src="viewers.js"></script>
   <script src="youtube.js"></script>
   <script src="updater.js"></script>
+  <script src="sync.js"></script>
+  <script src="mobile.js"></script>
   <script>Focus.load(); boot();</script>
 </body>
 </html>

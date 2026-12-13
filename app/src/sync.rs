@@ -49,6 +49,10 @@ pub fn to_wire(data: &Value, dir: &Path) -> Value {
             OWN_SETTINGS.iter().for_each(|k| drop(s.remove(*k)));
         }
     }
+    // sets have no order of their own: give them one, so equal data looks equal
+    if let Some(a) = v.get_mut("doneSessions").and_then(Value::as_array_mut) {
+        a.sort_by(|x, y| x.as_str().cmp(&y.as_str()));
+    }
     let root = dir.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_string() + "/";
     each_string(&mut v, &mut |s| {
         if s.len() > root.len() {
@@ -785,6 +789,25 @@ mod tests {
         let mut bad = cfg.clone();
         bad.set_key(&new_key());
         assert_eq!(run(&bad, &phone, |_, _, _| {}).unwrap_err(), "wrong key");
+    }
+
+    /// By hand: a computer made of a copy of real data, for trying the phone against.
+    /// MK_SYNC_DIR=<folder with data.json and library> MK_SYNC_SECS=600
+    #[test]
+    #[ignore]
+    fn serve_a_folder() {
+        let dir = PathBuf::from(std::env::var("MK_SYNC_DIR").unwrap());
+        let data = serde_json::from_slice(&fs::read(dir.join("data.json")).unwrap()).unwrap();
+        let dev = Arc::new(Dev { dir: dir.clone(), data: Mutex::new(data) });
+        let key = new_key();
+        let srv = serve(key, dev.clone(), Arc::new(|n, done| println!("phone {n:?} done={done}"))).unwrap();
+        let mut c = Config::default();
+        c.set_key(&key);
+        fs::write(dir.join("code.txt"), pair_code(&c, "10.0.2.2", srv.port)).unwrap();
+        for _ in 0..std::env::var("MK_SYNC_SECS").unwrap().parse::<u32>().unwrap() {
+            std::thread::sleep(Duration::from_secs(1));
+            fs::write(dir.join("data.json"), dev.get().to_string()).unwrap();
+        }
     }
 
     #[test]

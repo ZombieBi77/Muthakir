@@ -41,6 +41,17 @@ pub fn local_ip() -> String {
         .unwrap_or_else(|_| "127.0.0.1".into())
 }
 
+pub fn qr_svg(text: &str) -> Result<String, String> {
+    Ok(qrcode::QrCode::new(text.as_bytes())
+        .map_err(|e| e.to_string())?
+        .render::<qrcode::render::svg::Color>()
+        .min_dimensions(240, 240)
+        .quiet_zone(true)
+        .dark_color(qrcode::render::svg::Color("#111827"))
+        .light_color(qrcode::render::svg::Color("#ffffff"))
+        .build())
+}
+
 fn pct_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -83,14 +94,7 @@ impl WifiState {
         let ip = local_ip();
         let tok = token();
         let url = format!("http://{ip}:{port}/d/{tok}");
-        let qr = qrcode::QrCode::new(url.as_bytes())
-            .map_err(|e| e.to_string())?
-            .render::<qrcode::render::svg::Color>()
-            .min_dimensions(240, 240)
-            .quiet_zone(true)
-            .dark_color(qrcode::render::svg::Color("#111827"))
-            .light_color(qrcode::render::svg::Color("#ffffff"))
-            .build();
+        let qr = qr_svg(&url)?;
         let flag = Arc::new(AtomicBool::new(false));
         *self.stop.lock().unwrap() = Some(flag.clone());
         let page = PAGE.replace("{{TARGET}}", &target_label.replace('<', "&lt;")).replace("{{TOKEN}}", &tok);

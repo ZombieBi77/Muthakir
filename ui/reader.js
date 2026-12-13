@@ -22,7 +22,7 @@ const Reader = {
     this.anns = D.annotations.filter((a) => a.fileId === file.id);
     this.scale = 0;
     this.resetTools();
-    this.sideOpen = this.listed().length > 0;
+    this.sideOpen = !MOBILE && this.listed().length > 0; // a phone needs the whole screen for the page
     const startPage = page || D.reading?.[file.id] || 1;
     const el = document.createElement("div");
     el.id = "reader";
@@ -66,8 +66,8 @@ const Reader = {
     const first = await this.doc.getPage(1);
     this.base = first.getViewport({ scale: 1 });
     $("#rdTotal").textContent = "/ " + this.doc.numPages;
-    this.fitMode = !D.settings.readerZoom;
-    this.scale = D.settings.readerZoom || this.fitScale();
+    this.fitMode = MOBILE || !D.settings.readerZoom; // a phone always opens the whole width
+    this.scale = (!MOBILE && D.settings.readerZoom) || this.fitScale();
     this._onResize = debounce(() => this.refit(), 200);
     window.addEventListener("resize", this._onResize);
     this.layout();
@@ -82,6 +82,7 @@ const Reader = {
     if (!this.el) return;
     this.commitText();
     document.removeEventListener("keydown", this._key, true);
+    if (this._sel) document.removeEventListener("selectionchange", this._sel);
     clearTimeout(this._posT);
     window.removeEventListener("resize", this._onResize);
     if (this.file && this.cur) api("set_reading", { fileId: this.file.id, page: this.cur }).catch(() => {});
@@ -109,7 +110,7 @@ const Reader = {
   },
 
   fitScale() {
-    const w = $("#rdScroll").clientWidth - 84; // page padding + room for side-note pins
+    const w = $("#rdScroll").clientWidth - (MOBILE ? 10 : 84); // page padding + room for side-note pins
     return Math.max(0.4, Math.min(3, w / this.base.width));
   },
 
@@ -135,7 +136,7 @@ const Reader = {
       const i = +e.target.dataset.i;
       if (e.isIntersecting) this.renderPage(i);
       else this.unrender(i);
-    }), { root: $("#rdScroll"), rootMargin: "1400px 0px" });
+    }), { root: $("#rdScroll"), rootMargin: MOBILE ? "700px 0px" : "1400px 0px" });
     this.pages.forEach((p) => this.observer.observe(p.el));
   },
 
@@ -147,7 +148,7 @@ const Reader = {
     const page = await this.doc.getPage(i + 1);
     if (!this.doc || p.rendered !== scale) return;
     const vp = page.getViewport({ scale });
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? Math.max(1, Math.min(2.2, 2600 / vp.width)) : 4); // phones: sharp, without running out of memory
     const canvas = document.createElement("canvas");
     canvas.width = Math.floor(vp.width * dpr);
     canvas.height = Math.floor(vp.height * dpr);
@@ -203,7 +204,7 @@ const Reader = {
 
   /** In fit-width mode, follow the available width (side panel toggled, window resized). */
   refit() {
-    if (!this.doc || !this.fitMode) return;
+    if (!this.doc || !this.fitMode || this.ed) return; // the keyboard opening also resizes
     const s = this.fitScale();
     if (Math.abs(s - this.scale) > 0.01) this.zoom(s, true);
   },
@@ -352,6 +353,8 @@ const Reader = {
     el.addEventListener("input", (e) => { const id = e.target.dataset.annNote; if (id) saveNote(id, e.target.value); });
     $("#rdScroll").addEventListener("scroll", () => this.onScroll(), { passive: true });
     $("#rdScroll").addEventListener("mouseup", () => setTimeout(() => this.onSelect(), 10));
+    // a finger selects with a long press and drags the handles: no mouseup, only the selection changes
+    if (MOBILE) document.addEventListener("selectionchange", (this._sel = debounce(() => { if (this.el && this.tool === "select" && !this.ed) this.onSelect(); }, 450)));
     $("#rdPage").addEventListener("change", (e) => this.goto(Math.max(1, Math.min(this.doc?.numPages || 1, +e.target.value || 1))));
     $("#rdScroll").addEventListener("wheel", (e) => {
       if (!e.ctrlKey) return;
