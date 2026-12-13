@@ -781,6 +781,7 @@ textarea.formula { font-family: "Cascadia Code", Consolas, "Segoe UI", monospace
 .f-btns { display: flex; gap: 10px; margin-top: 18px; position: relative; }
 .btn.big { height: 48px; padding: 0 26px; font-size: 16px; border-radius: 14px; }
 .btn.big svg.i { fill: currentColor; }
+.btn.big.line-ic svg.i { fill: none; }
 .f-subjects { display: flex; flex-wrap: wrap; gap: 6px; }
 .f-sub { padding: 7px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); cursor: pointer; font-size: 13px; font-weight: 600; transition: all .2s; }
 .f-sub:hover { border-color: var(--c); }

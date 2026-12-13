@@ -27,6 +27,7 @@ const Mobile = {
   },
   /** Back: closes the topmost thing. False = nothing left, the app goes to the background. */
   back() {
+    if (Sync.stopScan()) return true;
     if (document.fullscreenElement) { document.exitFullscreen(); return true; }
     if (Alarm.active) { Alarm.close(); return true; }
     if ($("#modalRoot").querySelector(".modal-back:not(.closing)")) { closeModal(); return true; }

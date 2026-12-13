@@ -64,10 +64,14 @@ const Sync = {
     if (!B) return toast(t("sync_e_camera"), true);
     try {
       if ((await B.checkPermissions()) !== "granted" && (await B.requestPermissions()) !== "granted") return toast(t("sync_e_camera"), true);
+      this.scanning = true; this.stopped = false;
       const r = await B.scan({ formats: ["QR_CODE"], windowed: false });
       if (r?.content) this.pair(r.content);
-    } catch (e) { if (!/cancel/i.test(String(e))) toast(t("sync_e_camera"), true); }
+    } catch (e) { if (!this.stopped && !/cancel/i.test(String(e?.message || e))) toast(t("sync_e_camera"), true); }
+    finally { this.scanning = false; }
   },
+  // Back while the camera is open closes it instead of leaving the user stuck there.
+  stopScan() { if (!this.scanning) return false; this.scanning = false; this.stopped = true; T?.barcodeScanner?.cancel().catch(() => {}); return true; },
 
   lastText() { return !this.info?.paired ? t("sync_off") : this.info.last ? `${t("sync_last")} ${bkWhen(this.info.last)}` : t("sync_wait"); },
   paint() { Mobile.paint(); if (st.view === "settings" && st.setTab === "sync") renderMain(false); },
@@ -86,7 +90,7 @@ const Sync = {
         <button class="btn primary big" data-act="syNow" ${this.busy ? "disabled" : ""}>${ic("zap")}${t("sync_now")}</button><p class="muted" id="syState" style="text-align:center;min-height:20px">${this.text}</p>
         <p class="muted">${t("sync_auto_hint")}</p><button class="btn sm ghost danger" data-act="syForget">${t("sync_forget")}</button>`
       : `<p class="muted">${t("sync_sub_phone")}</p>${steps([t("sync_p1"), t("sync_p2"), t("sync_p3")])}
-        <button class="btn primary big" data-act="syScan">${ic("image")}${t("sync_scan")}</button><p class="muted" id="syState" style="text-align:center;min-height:20px">${this.text}</p>
+        <button class="btn primary big line-ic" data-act="syScan">${ic("camera")}${t("sync_scan")}</button><p class="muted" id="syState" style="text-align:center;min-height:20px">${this.text}</p>
         <details><summary class="muted">${t("sync_paste")}</summary><div class="row" style="margin-top:10px"><input class="input" id="syCode" dir="ltr" placeholder="muthakir:1:…"><button class="btn" data-act="syPaste" style="flex:none">${t("sync_link")}</button></div></details>`}${foot}</div>`;
     return `<div class="card set-wide"><h3>${ic("link")}${t("sync_title")}</h3>${i.paired
       ? `<div class="sy-pc"><div class="qr-box">${i.qr || ""}</div><div>
@@ -100,8 +104,8 @@ const Sync = {
 
 Object.assign(Actions, {
   syOn: async () => { try { Sync.info = await api("sync_enable"); Sync.paint(); } catch (e) { toast(String(e), true); } },
-  syRenew: async () => { if (await confirmBox(t("sync_renew_q"))) Actions.syOn(); },
-  syForget: async () => { if (!(await confirmBox(t("sync_forget_q")))) return; await api("sync_forget"); await Sync.load(); Sync.paint(); },
+  syRenew: async () => { if (await confirmBox(t("sync_renew_q"), "", t("sync_renew"))) Actions.syOn(); },
+  syForget: async () => { if (!(await confirmBox(t("sync_forget_q"), "", t("sync_forget")))) return; await api("sync_forget"); await Sync.load(); Sync.paint(); },
   syCopy: async () => { await navigator.clipboard.writeText(Sync.info.code); toast(t("sync_copied")); },
   syApk: () => api("open_url", { url: "https://github.com/ZombieBi77/Muthakir/releases/latest" }),
   syNow: () => Sync.now(true),

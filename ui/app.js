@@ -631,9 +631,9 @@ function closeModal() {
   back.classList.add("closing");
   setTimeout(() => back.remove(), anim() ? 200 : 0);
 }
-function confirmBox(msg, detail) {
+function confirmBox(msg, detail, yes) {
   return new Promise((res) => {
-    const m = openModal(`<h2>${esc(msg)}</h2>${detail ? `<p class="muted">${esc(detail)}</p>` : ""}<div class="actions"><button class="btn" id="cNo">${t("cancel")}</button><button class="btn primary" id="cYes" style="background:var(--danger);box-shadow:none">${ic("trash")}${t("delete")}</button></div>`);
+    const m = openModal(`<h2>${esc(msg)}</h2>${detail ? `<p class="muted">${esc(detail)}</p>` : ""}<div class="actions"><button class="btn" id="cNo">${t("cancel")}</button><button class="btn primary" id="cYes" style="background:var(--danger);box-shadow:none">${yes ? esc(yes) : ic("trash") + t("delete")}</button></div>`);
     $("#cNo", m).onclick = () => { closeModal(); res(false); };
     $("#cYes", m).onclick = () => { closeModal(); res(true); };
   });
