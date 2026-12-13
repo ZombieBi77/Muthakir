@@ -454,6 +454,9 @@ pub fn serve(key: Key, side: Arc<dyn Side>, seen: Seen) -> R<Server> {
             head["c"] = q["c"].clone(); // ties the answer to this very question
             let _ = req.respond(tiny_http::Response::from_data(seal(&key, b"r", &head, &out)));
         }
+        // tiny_http waits in accept() until someone connects; knock once so the port closes now
+        drop(http);
+        let _ = std::net::TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_millis(300));
     });
     Ok(Server { stop, port })
 }
@@ -789,6 +792,11 @@ mod tests {
         let mut bad = cfg.clone();
         bad.set_key(&new_key());
         assert_eq!(run(&bad, &phone, |_, _, _| {}).unwrap_err(), "wrong key");
+        // turning sync off closes the port, not only stops answering
+        let port = srv.port;
+        drop(srv);
+        std::thread::sleep(Duration::from_millis(1500));
+        assert!(std::net::TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_millis(300)).is_err());
     }
 
     /// By hand: a computer made of a copy of real data, for trying the phone against.
