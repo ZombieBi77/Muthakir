@@ -157,6 +157,20 @@ $$(".reveal").forEach((el) => {
   io.observe(el);
 });
 
+// ── background: light follows the mouse, animation pauses when the tab is hidden ──
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  let raf = 0, mx = innerWidth / 2, my = innerHeight / 3;
+  addEventListener("pointermove", (e) => {
+    mx = e.clientX; my = e.clientY;
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      document.documentElement.style.setProperty("--px", mx + "px");
+      document.documentElement.style.setProperty("--py", my + "px");
+    });
+  }, { passive: true });
+}
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("paused", document.hidden));
+
 // ── card glow follows the pointer ──
 $$(".card").forEach((c) => c.addEventListener("pointermove", (e) => {
   const r = c.getBoundingClientRect();
