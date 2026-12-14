@@ -14,6 +14,10 @@ use winreg::enums::*;
 use winreg::RegKey;
 
 static PAYLOAD: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../target/release/muthakir.exe"));
+/// The app icon, written next to the exe under a name that changes with every
+/// version: Windows caches shortcut icons by path, so a fresh path is what makes
+/// a new logo show up on the desktop without a restart.
+static APP_ICON: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/icons/icon.ico"));
 
 const APP_EXE: &str = "Muthakir.exe";
 const UNINSTALL_EXE: &str = "uninstall.exe";
@@ -78,8 +82,8 @@ fn shortcut_dirs(desktop: bool, start_menu: bool) -> Vec<PathBuf> {
 
 /// Writes a .lnk through the native Unicode shell API. (WScript.Shell can't save
 /// names with Arabic letters — "مُذاكِر" became "???????" and the save failed.)
-fn create_shortcut(lnk: &Path, target: &Path, workdir: &Path) -> R<()> {
-    let (lnk, target, workdir) = (lnk.to_path_buf(), target.to_path_buf(), workdir.to_path_buf());
+fn create_shortcut(lnk: &Path, target: &Path, workdir: &Path, icon: &Path) -> R<()> {
+    let (lnk, target, workdir, icon) = (lnk.to_path_buf(), target.to_path_buf(), workdir.to_path_buf(), icon.to_path_buf());
     // COM gets its own thread so its apartment never clashes with the async runtime
     std::thread::spawn(move || -> R<()> {
         use windows::core::{Interface, HSTRING};
@@ -92,7 +96,7 @@ fn create_shortcut(lnk: &Path, target: &Path, workdir: &Path) -> R<()> {
                 let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).map_err(es)?;
                 link.SetPath(&HSTRING::from(target.as_os_str())).map_err(es)?;
                 link.SetWorkingDirectory(&HSTRING::from(workdir.as_os_str())).map_err(es)?;
-                link.SetIconLocation(&HSTRING::from(target.as_os_str()), 0).map_err(es)?;
+                link.SetIconLocation(&HSTRING::from(icon.as_os_str()), 0).map_err(es)?;
                 link.SetDescription(&HSTRING::from("Muthakir")).map_err(es)?;
                 let file: IPersistFile = link.cast().map_err(es)?;
                 file.Save(&HSTRING::from(lnk.as_os_str()), true).map_err(es)
@@ -216,8 +220,18 @@ async fn install(app: AppHandle, dir: String, desktop: bool, start_menu: bool) -
     emit(&app, 82.0, "shortcuts");
     let exe_s = exe.to_string_lossy().to_string();
     let dir_s = dir.to_string_lossy().to_string();
+    let icon = dir.join(format!("icon-{VERSION}.ico"));
+    if let Ok(entries) = fs::read_dir(&dir) {
+        for e in entries.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if n.starts_with("icon-") && n.ends_with(".ico") {
+                let _ = fs::remove_file(e.path());
+            }
+        }
+    }
+    let icon_ok = fs::write(&icon, APP_ICON).is_ok();
     for folder in shortcut_dirs(desktop, start_menu) {
-        create_shortcut(&folder.join(format!("{SHORTCUT}.lnk")), &exe, &dir)?;
+        create_shortcut(&folder.join(format!("{SHORTCUT}.lnk")), &exe, &dir, if icon_ok { &icon } else { &exe })?;
     }
 
     // 4) Add/Remove programs entry
@@ -337,7 +351,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let target = std::env::current_exe().unwrap();
         let lnk = dir.join(format!("{SHORTCUT}.lnk"));
-        create_shortcut(&lnk, &target, &dir).unwrap();
+        create_shortcut(&lnk, &target, &dir, &target).unwrap();
         let bytes = fs::read(&lnk).expect("shortcut file written under its Arabic name");
         assert_eq!(&bytes[..4], &[0x4C, 0, 0, 0], "valid .lnk header");
         let _ = fs::remove_dir_all(&dir);
