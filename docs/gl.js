@@ -194,8 +194,9 @@ const Scene = (() => {
     gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
     float sz = (.6 + rnd.w * rnd.w * 2.2) * uPx * (5.2 / -z);
     gl_PointSize = sz;
-    vec3 c1 = vec3(.5, .38, 1.), c2 = vec3(.68, .56, 1.), c3 = vec3(.9, .87, 1.);
-    vCol = mix(mix(c1, c2, rnd.y), c3, smoothstep(.82, 1., rnd.z));
+    // mostly cool white like stars, with violet glints
+    vec3 c1 = vec3(.78, .75, 1.), c2 = vec3(.94, .93, 1.), c3 = vec3(.56, .4, 1.);
+    vCol = mix(mix(c1, c2, rnd.y), c3, smoothstep(.62, .95, rnd.z)) * 1.15;
     // gold: the logo star when the letter is formed, plus a few loose sparks
     float g = max(gold * smoothstep(4., 5., uShape), step(.988, rnd.x) * .8);
     vCol = mix(vCol, vec3(1., .82, .3), g);
@@ -218,9 +219,10 @@ const Scene = (() => {
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog); gl.useProgram(prog);
+  const MAIN = [];
   function attr(name, data, size) {
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+    const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); MAIN.push([b, l, size]);
   }
   pos.forEach((p, i) => attr("p" + i, p, 3));
   attr("rnd", rnd, 4);
@@ -229,6 +231,53 @@ const Scene = (() => {
   ["uAlpha", "uShape", "uTime", "uAspect", "uPx", "uScale", "uBurst", "uMouse", "uRot", "uOffset"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.clearColor(0, 0, 0, 0);
+
+  // ── starfield: a separate layer of loose stars that drift, twinkle and follow scroll and mouse ──
+  const SN = small ? 280 : 560;
+  const sdata = new Float32Array(SN * 4);
+  for (let i = 0; i < SN; i++) sdata.set([R() * 2 - 1, R() * 2 - 1, 0.15 + 0.85 * Math.pow(R(), 1.8), R()], i * 4);
+  const SVS = `
+  precision highp float;
+  attribute vec4 s;
+  uniform float uTime, uScroll, uPx;
+  uniform vec2 uMouse;
+  varying float vA; varying vec3 vC;
+  void main() {
+    float d = s.z;
+    float y = fract(s.y * .5 + .5 + uScroll * .07 * d + uTime * .011 * (.25 + d)) * 2.2 - 1.1 - uMouse.y * .025 * d;
+    float x = s.x * 1.05 + sin(uTime * .07 * (.5 + s.w) + s.w * 30.) * .025 * d - uMouse.x * .025 * d;
+    gl_Position = vec4(x, y, 0., 1.);
+    gl_PointSize = (1.2 + d * d * 3.4) * uPx;
+    float tw = .5 + .5 * sin(uTime * (.5 + s.w * 1.6) + s.w * 40.);
+    vA = (.22 + .78 * d) * (.3 + .7 * tw * tw);
+    vC = mix(vec3(.88, .88, 1.), vec3(.66, .54, 1.), step(.78, fract(s.w * 7.)));
+    vC = mix(vC, vec3(1., .86, .45), step(.965, fract(s.w * 13.)));
+  }`;
+  const SFS = `
+  precision mediump float;
+  varying float vA; varying vec3 vC;
+  void main() {
+    float a = smoothstep(.5, .0, length(gl_PointCoord - .5)); a *= a;
+    gl_FragColor = vec4(vC * a * vA, a * vA);
+  }`;
+  const sprog = gl.createProgram();
+  gl.attachShader(sprog, sh(gl.VERTEX_SHADER, SVS)); gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, SFS));
+  gl.linkProgram(sprog);
+  const sbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sbuf); gl.bufferData(gl.ARRAY_BUFFER, sdata, gl.STATIC_DRAW);
+  const sl = gl.getAttribLocation(sprog, "s");
+  const SU = {};
+  ["uTime", "uScroll", "uPx", "uMouse"].forEach((n) => (SU[n] = gl.getUniformLocation(sprog, n)));
+  function drawStars(mx, my) {
+    gl.useProgram(sprog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, sbuf); gl.enableVertexAttribArray(sl); gl.vertexAttribPointer(sl, 4, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(SU.uTime, time);
+    gl.uniform1f(SU.uScroll, scrollY / Math.max(1, H));
+    gl.uniform1f(SU.uPx, dpr);
+    gl.uniform2f(SU.uMouse, mx, my);
+    gl.drawArrays(gl.POINTS, 0, SN);
+    gl.useProgram(prog);
+    for (const [b, l, size] of MAIN) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); }
+  }
 
   // ── state, eased every frame ──
   const st = { alpha: 1, tAlpha: 1, shape: 0, tShape: 0, ox: 0, tox: 0, oy: 0, toy: 0, scale: 1, tScale: 1, mx: 0, my: 0, tmx: 9, tmy: 9, burst: 1.6, rx: 0, ry: 0 };
@@ -273,6 +322,7 @@ const Scene = (() => {
     st.ry = ease(st.ry, mxs * 0.35 + Math.sin(time * 0.15) * 0.25, 2, dt);
     st.rx = ease(st.rx, -mys * 0.2, 2, dt);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    drawStars(mxs, mys);
     gl.uniform1f(U.uShape, st.shape);
     gl.uniform1f(U.uTime, time);
     gl.uniform1f(U.uAspect, W / H);
