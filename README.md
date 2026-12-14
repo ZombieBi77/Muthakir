@@ -2,7 +2,7 @@
 
 منظّم دراسة ومحاضرات للطلاب بكل المراحل، يشتغل بدون إنترنت على Windows 10 و 11، وعلى أندرويد 8 فما فوق، ومواد الطالب تتزامن بين الجهازين.
 
-**[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)**: ملف `Muthakir-Setup.exe` للحاسبة، وملف `Muthakir.apk` للجوال (أندرويد يطلب السماح بالتثبيت من المتصفح أول مرة). البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
+**[الموقع](https://zombiebi77.github.io/Muthakir/)** · **[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)**: ملف `Muthakir-Setup.exe` للحاسبة، وملف `Muthakir.apk` للجوال (أندرويد يطلب السماح بالتثبيت من المتصفح أول مرة). البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
 
 *Muthakir is an offline study and lecture organizer for Windows and Android (Arabic and English) with private Wi-Fi sync, built with Rust and Tauri 2.*
 
