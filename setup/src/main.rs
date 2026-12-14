@@ -235,6 +235,13 @@ async fn install(app: AppHandle, dir: String, desktop: bool, start_menu: bool) -
     key.set_value("EstimatedSize", &((PAYLOAD.len() * 2 / 1024) as u32)).map_err(|e| e.to_string())?;
     pause(300);
 
+    // 5) Windows keeps old icons in a cache, so after an update the desktop and
+    //    taskbar would show the previous logo until a restart. Ask it to refresh.
+    let _ = Command::new(Path::new(&std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into())).join("System32\\ie4uinit.exe"))
+        .arg("-show")
+        .creation_flags(NO_WINDOW)
+        .status();
+
     emit(&app, 100.0, "done");
     Ok(())
 }
