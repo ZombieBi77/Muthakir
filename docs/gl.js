@@ -197,9 +197,9 @@ const Scene = (() => {
 
   // ── state, eased every frame ──
   const st = { alpha: 1, tAlpha: 1, shape: 0, tShape: 0, ox: 0, tox: 0, oy: 0, toy: 0, scale: 1, tScale: 1, mx: 0, my: 0, tmx: 9, tmy: 9, burst: 1.6, rx: 0, ry: 0 };
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, dpr = 1, lowQ = false;
   function resize() {
-    dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75);
+    dpr = lowQ ? 1 : Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75);
     W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -210,16 +210,30 @@ const Scene = (() => {
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let running = true, last = performance.now(), time = 0;
+  // adaptive quality: watch real frame times and draw fewer points on a struggling device
+  let drawN = N, frames = 0, slow = 0, settled = false;
+  function adapt(dt) {
+    if (settled || document.documentElement.classList.contains("loading")) return;
+    frames++;
+    if (dt > 0.024) slow++;
+    if (frames < 90) return;
+    if (slow / frames > 0.25 && drawN > N * 0.3) {
+      drawN = Math.floor(drawN * 0.6);
+      if (!lowQ && devicePixelRatio > 1) { lowQ = true; resize(); }
+      frames = slow = 0;
+    } else settled = true;
+  }
   const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
+    if (raw < 0.25) adapt(raw);
     if (!still) time += dt;
     st.shape = ease(st.shape, st.tShape, 2.6, dt);
     st.ox = ease(st.ox, st.tox, 3, dt); st.oy = ease(st.oy, st.toy, 3, dt);
     st.scale = ease(st.scale, st.tScale, 3, dt);
     st.alpha = ease(st.alpha, st.tAlpha, 3, dt);
     st.mx = ease(st.mx, st.tmx, 6, dt); st.my = ease(st.my, st.tmy, 6, dt);
-    st.burst = ease(st.burst, 0, 1.6, dt);
+    st.burst = ease(st.burst, 0, 2.4, dt);
     const mxs = Math.abs(st.tmx) > 2 ? 0 : st.tmx, mys = Math.abs(st.tmy) > 2 ? 0 : st.tmy;
     st.ry = ease(st.ry, mxs * 0.35 + Math.sin(time * 0.15) * 0.25, 2, dt);
     st.rx = ease(st.rx, -mys * 0.2, 2, dt);
@@ -229,12 +243,12 @@ const Scene = (() => {
     gl.uniform1f(U.uAspect, W / H);
     gl.uniform1f(U.uPx, (small ? 2.4 : 2.1) * dpr * Math.min(1.25, Math.max(0.75, H / 850)));
     gl.uniform1f(U.uScale, st.scale);
-    gl.uniform1f(U.uAlpha, st.alpha);
+    gl.uniform1f(U.uAlpha, st.alpha * Math.min(1, 10000 / drawN));
     gl.uniform1f(U.uBurst, st.burst);
     gl.uniform2f(U.uMouse, st.mx, st.my);
     gl.uniform2f(U.uRot, st.rx, st.ry);
     gl.uniform2f(U.uOffset, st.ox, st.oy);
-    gl.drawArrays(gl.POINTS, 0, N);
+    gl.drawArrays(gl.POINTS, 0, drawN);
     if (running) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -246,6 +260,6 @@ const Scene = (() => {
   return {
     set(shape, ox, oy, scale, alpha = 1) { st.tShape = shape; st.tox = ox; st.toy = oy; st.tScale = scale; st.tAlpha = alpha; },
     burst(v = 1.2) { st.burst = v; },
-    count: N,
+    get count() { return drawN; },
   };
 })();

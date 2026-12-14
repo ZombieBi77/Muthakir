@@ -69,6 +69,7 @@ const EN = {
   q6: "Is there an iPhone version?", a6: "Not right now. Only Windows and Android (phones and tablets).",
   fin_title: "Ready to start?", fin_btn: "Get Muthakir for free",
   foot: "Made with love for students in Iraq. No ads, ever.",
+  ft_dl: "Download", ft_all: "All releases", ft_site: "Site", ft_more: "More", ft_code: "Source code", ft_bug: "Report a problem", ft_ver: "Version", ft_top: "Back to top",
 };
 const AR_DYN = { win: "تنزيل لـ Windows", and: "تنزيل لأندرويد", size: "مجاني · {s} ميغابايت", mb: "ميغابايت", other: "منصات ثانية", all: "كل المنصات" };
 const EN_DYN = { win: "Download for Windows", and: "Download for Android", size: "Free · {s} MB", mb: "MB", other: "Other platforms", all: "All platforms" };
@@ -153,7 +154,7 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accep
   .then((rel) => {
     if (!rel) return;
     const v = (rel.tag_name || "").replace(/^v/, "");
-    if (v) { $("#verText").textContent = v; $$(".pill .ver").forEach((e) => (e.textContent = v.split(".").slice(0, 2).join("."))); }
+    if (v) { $("#verText").textContent = v; $("#footVer").textContent = v; $$(".pill .ver").forEach((e) => (e.textContent = v.split(".").slice(0, 2).join("."))); }
     for (const a of rel.assets || []) {
       const mb = (a.size / 1048576).toFixed(1);
       if (a.name === "Muthakir-Setup.exe") sizes.win = mb;
@@ -280,6 +281,8 @@ if (FINE) {
     row.addEventListener("pointerleave", () => { prev.classList.remove("on"); pv.on = false; });
   });
 }
+
+$("#toTop").addEventListener("click", () => goTo(0));
 
 // ───────── nav ─────────
 const nav = $("#nav");

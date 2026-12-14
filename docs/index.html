@@ -11,6 +11,8 @@
 <meta property="og:image" content="img/ar-dashboard.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/IBMPlexSansArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -50,7 +52,7 @@
 <div class="hud mono" aria-hidden="true"><span id="hudSec">00</span><i></i><span id="hudBar"><b></b></span></div>
 
 <main id="top">
-  <section class="hero" data-shape="0" data-side="1" data-scale="0.85">
+  <section class="hero" data-shape="0" data-side="1" data-scale="0.74">
     <div class="wrap hero-in">
       <a class="pill rv" href="#gpa"><b class="ver mono">2.9</b><span data-t="h_pill">جديد: المعدل على النظام العراقي</span><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
       <h1 class="split" data-t="h_title">ذاكر أذكى،<br><span class="grad">مو أكثر.</span></h1>
@@ -123,7 +125,7 @@
     </div>
   </section>
 
-  <section class="sec wrap split-sec" id="sync" data-shape="1" data-side="1" data-scale="1" data-hud="03">
+  <section class="sec wrap split-sec" id="sync" data-shape="1" data-side="1" data-scale="1.1" data-alpha="0.75" data-hud="03">
     <div class="split-text">
       <p class="kicker mono rv"><span>03</span><i></i><b data-t="sy_kicker">الحاسبة والجوال</b></p>
       <h2 class="split" data-t="sy_title">نفس موادك<br>بجيبك</h2>
@@ -134,7 +136,7 @@
         <li class="glass rv"><b class="mono">03</b><div><h4 data-t="st3_t">وخلاص</h4><p data-t="st3_d">كل ما تفتح التطبيق على نفس الوايفاي يتزامنون لوحدهم. كلشي ينتقل مشفّر، والتعديلات على الجهازين تندمج بدل ما تنمسح.</p></div></li>
       </ol>
     </div>
-    <div class="gl-space" aria-hidden="true"></div>
+    <div class="gl-space"><div class="phone rv"><img data-shot="m-subject" src="img/ar-m-subject.webp" alt="" loading="lazy" width="390" height="844"></div></div>
   </section>
 
   <section class="sec wrap gpa" id="gpa" data-shape="2" data-side="1" data-scale="0.9" data-hud="04">
@@ -211,10 +213,38 @@
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <div class="brand"><img src="img/logo.png" alt="" width="24" height="24"><span data-t="brand">مُذاكِر</span></div>
-    <p data-t="foot">صُنع بحب لطلاب العراق. بدون إعلانات، للأبد.</p>
-    <a href="https://github.com/ZombieBi77/Muthakir" rel="noopener">GitHub</a>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand"><img src="img/logo.png" alt="" width="28" height="28"><span data-t="brand">مُذاكِر</span></div>
+      <p data-t="foot">صُنع بحب لطلاب العراق. بدون إعلانات، للأبد.</p>
+    </div>
+    <div>
+      <h5 data-t="ft_dl">تنزيل</h5>
+      <ul>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir-Setup.exe">Windows</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir.apk" data-t="d_and_t">أندرويد</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases" rel="noopener" data-t="ft_all">كل الإصدارات</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-t="ft_site">الموقع</h5>
+      <ul>
+        <li><a href="#features" data-t="n_features">الميزات</a></li>
+        <li><a href="#gpa" data-t="n_gpa">المعدل</a></li>
+        <li><a href="#faq" data-t="n_faq">أسئلة</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-t="ft_more">أكثر</h5>
+      <ul>
+        <li><a href="https://github.com/ZombieBi77/Muthakir" rel="noopener" data-t="ft_code">الكود المصدري</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/issues" rel="noopener" data-t="ft_bug">بلّغ عن مشكلة</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bot">
+    <span><span data-t="ft_ver">الإصدار</span> <b class="mono" id="footVer">2.9.0</b></span>
+    <button class="to-top" id="toTop" type="button"><span data-t="ft_top">للأعلى</span> ↑</button>
   </div>
 </footer>
 
