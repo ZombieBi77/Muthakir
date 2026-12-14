@@ -1,7 +1,7 @@
 "use strict";
 /* Muthakir particle scene: raw WebGL, no libraries.
    ~20k glowing points that morph between shapes as the page scrolls:
-   0 open book · 1 laptop + phone · 2 GPA ring · 3 shield · 4 galaxy */
+   0 open book · 1 laptop + phone · 2 GPA ring · 3 shield · 4 galaxy · 5 the logo letter م */
 const Scene = (() => {
   const canvas = document.getElementById("gl");
   const gl = canvas && (canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" }));
@@ -116,32 +116,63 @@ const Scene = (() => {
     const y = (R() - 0.5) * 0.18 * (2.7 - rr);
     return rotX([Math.cos(a) * rr, y, Math.sin(a) * rr], 0.55);
   }
-  const SHAPES = [book, devices, ring, shield, galaxy];
+  // the logo: Arabic letter م (IBM Plex Sans Arabic Bold) with its star, sampled from a canvas
+  const MEEM = "M40 -66Q40 184 260 184H479Q475 243 442.5 276.0Q410 309 361 309Q311 309 285.5 284.5Q260 260 251 222L142 257Q151 315 173.5 354.0Q196 393 226.5 416.0Q257 439 291.5 449.0Q326 459 359 459Q461 459 520.5 381.5Q580 304 580 161V34H260Q230 34 210.5 29.5Q191 25 180.0 14.0Q169 3 164.5 -16.5Q160 -36 160 -66V-304H40Z";
+  const STAR = "M0 -46C6 -12 12 -6 46 0C12 6 6 12 0 46C-6 12 -12 6 -46 0C-12 -6 -6 -12 0 -46Z";
+  function raster(draw) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const x = c.getContext("2d"); draw(x);
+    const d = x.getImageData(0, 0, 256, 256).data, fill = [], edge = [];
+    const on = (i, j) => i >= 0 && j >= 0 && i < 256 && j < 256 && d[(j * 256 + i) * 4 + 3] > 127;
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+      if (!on(i, j)) continue;
+      (on(i - 2, j) && on(i + 2, j) && on(i, j - 2) && on(i, j + 2) ? fill : edge).push(i, j);
+    }
+    return { fill, edge };
+  }
+  const meemPx = raster((x) => { x.setTransform(0.21, 0, 0, -0.21, 63, 148); x.fill(new Path2D(MEEM)); });
+  const starPx = raster((x) => { x.setTransform(0.4, 0, 0, 0.4, 75, 75); x.fill(new Path2D(STAR)); });
+  const fromPx = (arr, z) => {
+    const k = Math.floor(R() * (arr.length / 2)) * 2;
+    return [((arr[k] + R()) / 256 - 0.5) * 3.4, -((arr[k + 1] + R()) / 256 - 0.5) * 3.4, z];
+  };
+  let gold = 0;
+  function meem() {
+    const r = R(); gold = 0;
+    if (r < 0.48) return fromPx(meemPx.edge, (R() - 0.5) * 0.06);
+    if (r < 0.86) return fromPx(meemPx.fill, (R() - 0.5) * 0.16);
+    if (r < 0.93) { gold = 1; return fromPx(R() < 0.5 ? starPx.edge : starPx.fill, 0.05); }
+    const a = R() * TAU, rr = 1.2 + Math.pow(R(), 2) * 1.6; // faint dust around
+    return [Math.cos(a) * rr, Math.sin(a) * rr * 0.8, (R() - 0.5) * 0.8];
+  }
+  const SHAPES = [book, devices, ring, shield, galaxy, meem];
 
   const pos = SHAPES.map(() => new Float32Array(N * 3));
-  const rnd = new Float32Array(N * 4);
+  const rnd = new Float32Array(N * 4), golds = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     SHAPES.forEach((f, s) => { const p = f(); pos[s].set(p, i * 3); });
+    golds[i] = gold;
     rnd.set([R(), R(), R(), R()], i * 4);
   }
 
   // ── shaders ──
   const VS = `
   precision highp float;
-  attribute vec3 p0, p1, p2, p3, p4;
+  attribute vec3 p0, p1, p2, p3, p4, p5;
   attribute vec4 rnd;
+  attribute float gold;
   uniform float uShape, uTime, uAspect, uPx, uScale, uBurst, uAlpha;
   uniform vec2 uMouse, uRot, uOffset;
   varying vec3 vCol; varying float vA;
   vec3 pick(float i) {
-    if (i < .5) return p0; if (i < 1.5) return p1; if (i < 2.5) return p2; if (i < 3.5) return p3; return p4;
+    if (i < .5) return p0; if (i < 1.5) return p1; if (i < 2.5) return p2; if (i < 3.5) return p3; if (i < 4.5) return p4; return p5;
   }
   mat3 ry(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
   mat3 rx(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   void main() {
     float f = floor(uShape), t = uShape - f;
     float lt = smoothstep(0., 1., clamp((t - rnd.x * .45) / .55, 0., 1.));
-    vec3 a = pick(f), b = pick(min(f + 1., 4.));
+    vec3 a = pick(f), b = pick(min(f + 1., 5.));
     vec3 p = mix(a, b, lt);
     // fly apart a little while morphing
     vec3 dir = normalize(rnd.yzw - .5 + 1e-4);
@@ -163,8 +194,11 @@ const Scene = (() => {
     gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
     float sz = (.6 + rnd.w * rnd.w * 2.2) * uPx * (5.2 / -z);
     gl_PointSize = sz;
-    vec3 c1 = vec3(.49, .42, 1.), c2 = vec3(.82, .45, 1.), c3 = vec3(.38, .66, 1.);
-    vCol = mix(mix(c1, c2, rnd.y), c3, smoothstep(.75, 1., rnd.z));
+    vec3 c1 = vec3(.5, .38, 1.), c2 = vec3(.68, .56, 1.), c3 = vec3(.9, .87, 1.);
+    vCol = mix(mix(c1, c2, rnd.y), c3, smoothstep(.82, 1., rnd.z));
+    // gold: the logo star when the letter is formed, plus a few loose sparks
+    float g = max(gold * smoothstep(4., 5., uShape), step(.988, rnd.x) * .8);
+    vCol = mix(vCol, vec3(1., .82, .3), g);
     vCol += push * 6.;
     vA = (.35 + .65 * rnd.x) * (1. - .45 * sin(lt * 3.14159)) * uAlpha;
   }`;
@@ -190,6 +224,7 @@ const Scene = (() => {
   }
   pos.forEach((p, i) => attr("p" + i, p, 3));
   attr("rnd", rnd, 4);
+  attr("gold", golds, 1);
   const U = {};
   ["uAlpha", "uShape", "uTime", "uAspect", "uPx", "uScale", "uBurst", "uMouse", "uRot", "uOffset"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);

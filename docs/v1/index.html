@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مُذاكِر — منظّم دراستك ومحاضراتك</title>
+<meta name="description" content="مُذاكِر: برنامج مجاني لتنظيم الدراسة والمحاضرات على Windows وأندرويد. بدون إعلانات، بدون حساب، ويشتغل بدون إنترنت.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06070d">
+<meta property="og:title" content="مُذاكِر — منظّم دراستك ومحاضراتك">
+<meta property="og:description" content="موادك، محاضراتك، امتحاناتك ومعدلك بمكان واحد. مجاني وبدون إعلانات، على Windows وأندرويد.">
+<meta property="og:image" content="img/ar-dashboard.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/IBMPlexSansArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-in">
+    <img src="img/logo.png" alt="" width="56" height="56">
+    <div class="ld-name">مُذاكِر</div>
+    <div class="ld-count mono"><span id="ldNum">000</span><i>%</i></div>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+  </div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fallback-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="" width="32" height="32"><span data-t="brand">مُذاكِر</span></a>
+    <nav class="links" id="links">
+      <a href="#features" data-t="n_features">الميزات</a>
+      <a href="#tour" data-t="n_tour">جولة</a>
+      <a href="#sync" data-t="n_sync">الجوال</a>
+      <a href="#gpa" data-t="n_gpa">المعدل</a>
+      <a href="#faq" data-t="n_faq">أسئلة</a>
+    </nav>
+    <div class="nav-end">
+      <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+      <a class="btn sm primary dl-smart mag" href="#download"><span data-t="n_download">تنزيل</span></a>
+      <button class="burger" id="burger" type="button" aria-label="Menu"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="hud mono" aria-hidden="true"><span id="hudSec">00</span><i></i><span id="hudBar"><b></b></span></div>
+
+<main id="top">
+  <section class="hero" data-shape="0" data-side="1" data-scale="0.74">
+    <div class="wrap hero-in">
+      <a class="pill rv" href="#gpa"><b class="ver mono">2.9</b><span data-t="h_pill">جديد: المعدل على النظام العراقي</span><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
+      <h1 class="split" data-t="h_title">ذاكر أذكى،<br><span class="grad">مو أكثر.</span></h1>
+      <p class="lead rv" data-t="h_lead">موادك ومحاضراتك وملازمك وامتحاناتك ومعدلك، كلها بمكان واحد مرتب. على الحاسبة والجوال، ويتزامنون بيناتهم.</p>
+      <div class="cta rv">
+        <a class="btn primary big mag" id="dlMain" href="#download">
+          <span class="os-ic" id="dlIcon"></span>
+          <span class="col"><b id="dlLabel" data-t="dl_generic">تنزيل مجاني</b><small id="dlSub"></small></span>
+        </a>
+        <a class="btn ghost big mag" href="#download" id="dlOther" data-t="dl_other">كل المنصات</a>
+      </div>
+      <ul class="trust rv">
+        <li data-t="t_free">مجاني بالكامل</li>
+        <li data-t="t_ads">بدون إعلانات</li>
+        <li data-t="t_acc">بدون حساب</li>
+        <li data-t="t_off">يشتغل بدون إنترنت</li>
+      </ul>
+    </div>
+    <a class="scroll-hint mono" href="#show" aria-label="scroll"><span data-t="scroll">مرّر</span><i></i></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track" id="mq"><span data-t="mq">مجاني ✦ بدون إعلانات ✦ بدون حساب ✦ يشتغل بدون إنترنت ✦ Windows ✦ Android ✦ عربي و English ✦ </span></div>
+  </div>
+
+  <section class="show" id="show" data-shape="0" data-side="0" data-scale="0.55" data-alpha="0.5">
+    <div class="show-stage">
+      <div class="show-win" id="showWin"><img data-shot="dashboard" src="img/ar-dashboard.webp" alt="واجهة مُذاكِر على الحاسبة" width="1200" height="750"></div>
+      <div class="phone show-phone" id="showPhone"><img data-shot="m-dashboard" src="img/ar-m-dashboard.webp" alt="مُذاكِر على الجوال" width="390" height="844"></div>
+    </div>
+  </section>
+
+  <section class="wrap stats" data-shape="0" data-side="0" data-scale="0.55" data-alpha="0.5">
+    <div class="rv"><b class="mono" data-count="0">0</b><span data-t="s_ads">إعلانات</span></div>
+    <div class="rv"><b class="mono" data-count="2">0</b><span data-t="s_plat">منصات: Windows وأندرويد</span></div>
+    <div class="rv"><b class="mono" data-count="14">0</b><span data-t="s_themes">ثيم</span></div>
+    <div class="rv"><b class="mono" data-count="100" data-suffix="%">0</b><span data-t="s_local">بياناتك على جهازك</span></div>
+  </section>
+
+  <section class="sec wrap" id="features" data-shape="0" data-side="1" data-scale="0.75" data-alpha="0.4" data-hud="01">
+    <p class="kicker mono rv"><span>01</span><i></i><b data-t="f_kicker">كل اللي تحتاجه</b></p>
+    <h2 class="split" data-t="f_title">من أول محاضرة<br>لحد آخر امتحان</h2>
+    <p class="sub rv" data-t="f_sub">بدل عشر تطبيقات وملفات مبعثرة بالتليكرام، مُذاكِر يجمع كلشي ويرتبه إلك.</p>
+    <div class="flist">
+      <article class="frow rv" style="--c:#7c6cff"><span class="fn mono">01</span><div class="ft"><h3 data-t="f1_t">المواد والمحاضرات</h3><p data-t="f1_d">لكل مادة لونها، ولكل محاضرة ملازمها وصورها وفيديوهاتها وملاحظاتها وقوانينها. اسحب الملف وافلته، وتابع شنو ضبطت وشنو تحتاج مراجعة.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#f87171"><span class="fn mono">02</span><div class="ft"><h3 data-t="f2_t">عدّاد للامتحانات وخطة مراجعة</h3><p data-t="f2_d">عدّاد حي لكل امتحان، وخطة يومية تتوزع لوحدها حسب الصعوبة والأيام الباقية وشكد باقي عليك.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#fbbf24"><span class="fn mono">03</span><div class="ft"><h3 data-t="f3_t">اقرأ وظلّل على الملزمة</h3><p data-t="f3_d">PDF وWord وعروض وفيديو ويوتيوب داخل البرنامج. ظلّل بألوان إلها معنى، اكتب بالقلم، ويرجعك لآخر صفحة وقفت عليها.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#34d399"><span class="fn mono">04</span><div class="ft"><h3 data-t="f4_t">جدول الدوام والحضور</h3><p data-t="f4_d">جدولك الأسبوعي، وبعد كل محاضرة يسألك «حضرت؟» ويحسب غياباتك وينبهك قبل الإنذار.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#c06bff"><span class="fn mono">05</span><div class="ft"><h3 data-t="f5_t">مؤقت تركيز ومنبه</h3><p data-t="f5_d">جلسات تركيز بأنماط جاهزة، وإحصائيات لساعات دراستك، ومنبه يرن حتى لو البرنامج مسكّر.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#60a5fa"><span class="fn mono">06</span><div class="ft"><h3 data-t="f6_t">تذكير ذكي بالمذاكرة</h3><p data-t="f6_d">مرة أو مرتين باليوم بوقت مناسب يتغير، ويكلك بالضبط شنو تذاكر. وما يطلع وقت محاضرتك أو إذا جنت تذاكر.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#2dd4bf"><span class="fn mono">07</span><div class="ft"><h3 data-t="f7_t">بحث بكل شي</h3><p data-t="f7_d">Ctrl+K وتلكى أي مادة أو محاضرة أو ملاحظة، حتى الكلمات داخل الملازم. ويفهم «أ» و«ا» و«ة» و«ه» نفس الشي.</p></div><span class="fdot"></span></article>
+      <article class="frow rv" style="--c:#f472b6"><span class="fn mono">08</span><div class="ft"><h3 data-t="f8_t">بشكلك وبلغتك</h3><p data-t="f8_d">عربي وإنجليزي، و14 ثيم عالمي. ويناسب كل المراحل: ابتدائي، متوسط، إعدادي، وجامعة.</p></div><span class="fdot"></span></article>
+    </div>
+  </section>
+
+  <section class="tour" id="tour" data-shape="4" data-side="0" data-scale="0.9" data-hud="02">
+    <div class="tour-pin">
+      <div class="wrap tour-head">
+        <p class="kicker mono"><span>02</span><i></i><b data-t="tour_kicker">جولة سريعة</b></p>
+        <h2 data-t="tour_title">شوف بنفسك</h2>
+      </div>
+      <div class="tour-track" id="tourTrack">
+        <figure class="slide"><img data-shot="dashboard" src="img/ar-dashboard.webp" alt="" loading="lazy" width="1200" height="750"><figcaption class="mono"><span>01</span><b data-t="tb_home">الرئيسية</b></figcaption></figure>
+        <figure class="slide"><img data-shot="subject" src="img/ar-subject.webp" alt="" loading="lazy" width="1200" height="750"><figcaption class="mono"><span>02</span><b data-t="tb_subj">المادة</b></figcaption></figure>
+        <figure class="slide"><img data-shot="timetable" src="img/ar-timetable.webp" alt="" loading="lazy" width="1200" height="750"><figcaption class="mono"><span>03</span><b data-t="tb_time">جدولي</b></figcaption></figure>
+        <figure class="slide"><img data-shot="focus" src="img/ar-focus.webp" alt="" loading="lazy" width="1200" height="750"><figcaption class="mono"><span>04</span><b data-t="tb_focus">المذاكرة</b></figcaption></figure>
+        <figure class="slide"><img data-shot="semesters" src="img/ar-semesters.webp" alt="" loading="lazy" width="1200" height="750"><figcaption class="mono"><span>05</span><b data-t="tb_gpa">المعدل</b></figcaption></figure>
+      </div>
+      <div class="wrap tour-bar"><i id="tourBar"></i></div>
+    </div>
+  </section>
+
+  <section class="sec wrap split-sec" id="sync" data-shape="1" data-side="1" data-scale="1.1" data-alpha="0.75" data-hud="03">
+    <div class="split-text">
+      <p class="kicker mono rv"><span>03</span><i></i><b data-t="sy_kicker">الحاسبة والجوال</b></p>
+      <h2 class="split" data-t="sy_title">نفس موادك<br>بجيبك</h2>
+      <p class="sub rv" data-t="sy_sub">تطبيق الجوال فيه كلشي بالحاسبة، وزيادة: تصوّر السبورة، وتشارك الملفات من التليكرام مباشرة، والتنبيهات تطلع والتطبيق مسكّر.</p>
+      <ol class="steps">
+        <li class="glass rv"><b class="mono">01</b><div><h4 data-t="st1_t">فعّل المزامنة بالحاسبة</h4><p data-t="st1_d">من الإعدادات ← المزامنة، يطلعلك كود QR.</p></div></li>
+        <li class="glass rv"><b class="mono">02</b><div><h4 data-t="st2_t">امسحه بالجوال</h4><p data-t="st2_d">مرة وحدة بس. بدون حساب وبدون إيميل.</p></div></li>
+        <li class="glass rv"><b class="mono">03</b><div><h4 data-t="st3_t">وخلاص</h4><p data-t="st3_d">كل ما تفتح التطبيق على نفس الوايفاي يتزامنون لوحدهم. كلشي ينتقل مشفّر، والتعديلات على الجهازين تندمج بدل ما تنمسح.</p></div></li>
+      </ol>
+    </div>
+    <div class="gl-space"><div class="phone rv"><img data-shot="m-subject" src="img/ar-m-subject.webp" alt="" loading="lazy" width="390" height="844"></div></div>
+  </section>
+
+  <section class="sec wrap gpa" id="gpa" data-shape="2" data-side="1" data-scale="0.9" data-hud="04">
+    <div class="gpa-text">
+      <p class="kicker mono rv"><span>04</span><i></i><b data-t="g_kicker">جديد بـ 2.9</b></p>
+      <h2 class="split" data-t="g_title">معدلك الحقيقي،<br>على النظام العراقي</h2>
+      <p class="sub rv" data-t="g_sub">مو حاسبة معدل عامة. مبني على تعليمات الامتحانات الرسمية للجامعات العراقية ونظام المدارس.</p>
+      <div class="gpa-num rv"><b class="mono" data-count="83.69" data-dec="2">0</b><span data-t="g_num">معدل التخرج لحد هسه · جيد جداً</span></div>
+      <ul class="checks">
+        <li class="rv" data-t="g1">السنوي والكورسات ومسار بولونيا</li>
+        <li class="rv" data-t="g2">السعي + النهائي، والدور الثاني ينقص 10 ويوقف على 50</li>
+        <li class="rv" data-t="g3">معدل التخرج حسب نسبة كل مرحلة (10 / 20 / 30 / 40…)</li>
+        <li class="rv" data-t="g4">المدارس: الشهريات ونصف السنة والسعي، والإعفاء والصفوف الوزارية</li>
+        <li class="rv" data-t="g5">«شكد أحتاج؟» يكلك شكد لازم تجيب حتى توصل للمعدل اللي تريده</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec wrap privacy" id="privacy" data-shape="3" data-side="0" data-scale="0.72" data-y="-0.42" data-hud="05">
+    <p class="kicker mono rv center"><span>05</span><i></i><b data-t="p_kicker">خصوصيتك</b></p>
+    <h2 class="split center" data-t="p_title">ملفاتك إلك وبس</h2>
+    <p class="sub rv center" data-t="p_sub">ماكو حساب، ماكو سيرفر، ماكو إعلانات، وماكو تتبّع. كل موادك وملفاتك محفوظة على جهازك، والبرنامج يتصل بالإنترنت بس حتى يشوف إذا أكو تحديث جديد.</p>
+    <div class="p-grid">
+      <div class="glass rv"><b data-t="p1_t">نسخ احتياطي تلقائي</b><span data-t="p1_d">نقطة استرجاع كل يوم، ونسخة كاملة تنقلها لأي حاسبة.</span></div>
+      <div class="glass rv"><b data-t="p2_t">تحديث بضغطة</b><span data-t="p2_d">من يطلع إصدار جديد، البرنامج يكلك ويتحدث وبياناتك تبقى مثل ما هي.</span></div>
+      <div class="glass rv"><b data-t="p3_t">مفتوح المصدر</b><span data-t="p3_d">الكود كله على GitHub، مبني بـ Rust وTauri.</span></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="download" data-shape="4" data-side="0" data-scale="1.1" data-hud="06">
+    <p class="kicker mono rv center"><span>06</span><i></i><b data-t="d_kicker">تنزيل</b></p>
+    <h2 class="split center" data-t="d_title">نزّله هسه، مجاناً</h2>
+    <p class="sub rv center"><span data-t="d_ver">آخر إصدار:</span> <b class="mono" id="verText">2.9.0</b></p>
+    <div class="dl-grid">
+      <a class="dl-card glass rv" id="cardWin" href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir-Setup.exe">
+        <span class="os big win-ic"><svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></span>
+        <h3>Windows</h3>
+        <p data-t="d_win">Windows 10 و 11 · 64 بت</p>
+        <span class="btn primary"><span data-t="d_get_win">تنزيل للحاسبة</span><small id="sizeWin"></small></span>
+        <em class="here" data-t="d_here">جهازك</em>
+      </a>
+      <a class="dl-card glass rv" id="cardAnd" href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir.apk">
+        <span class="os big and-ic"><svg viewBox="0 0 24 24"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.4 11.4 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span>
+        <h3 data-t="d_and_t">أندرويد</h3>
+        <p data-t="d_and">جوال أو تاب · أندرويد 8 فما فوق</p>
+        <span class="btn primary"><span data-t="d_get_and">تنزيل للجوال</span><small id="sizeAnd"></small></span>
+        <em class="here" data-t="d_here">جهازك</em>
+      </a>
+    </div>
+    <p class="note rv" id="iosNote" hidden data-t="d_ios">مُذاكِر بعده ما متوفر للآيفون والآيباد والماك. افتح هالصفحة من حاسبة Windows أو جوال أندرويد.</p>
+    <div class="hints">
+      <details class="glass rv"><summary data-t="d_h1">Windows طلّعلي تحذير أزرق</summary><p data-t="d_h1a">طبيعي، لأن البرنامج جديد وما موقّع بشهادة مدفوعة. اضغط «More info» بعدين «Run anyway».</p></details>
+      <details class="glass rv"><summary data-t="d_h2">الجوال ما رضى ينصّبه</summary><p data-t="d_h2a">أول مرة الجوال يطلب تسمح للمتصفح ينصّب تطبيقات. اضغط الإعدادات ← اسمح من هذا المصدر، وارجع اضغط تثبيت.</p></details>
+    </div>
+  </section>
+
+  <section class="sec wrap narrow" id="faq" data-shape="4" data-side="0" data-scale="1.1" data-hud="07">
+    <p class="kicker mono rv center"><span>07</span><i></i><b data-t="q_kicker">أسئلة</b></p>
+    <h2 class="split center" data-t="q_title">اللي يسألوه الطلاب</h2>
+    <div class="faq">
+      <details class="glass rv"><summary data-t="q1">صدك مجاني؟ وين الإعلانات؟</summary><p data-t="a1">مجاني بالكامل، وماكو إعلانات ولا اشتراك ولا ميزات مقفولة. وراح يبقى هيج.</p></details>
+      <details class="glass rv"><summary data-t="q2">يحتاج إنترنت؟</summary><p data-t="a2">لا. كلشي يشتغل بدون إنترنت. الإنترنت بس لفحص التحديثات وتشغيل روابط يوتيوب اللي تضيفها.</p></details>
+      <details class="glass rv"><summary data-t="q3">شلون أنقل موادي للجوال؟</summary><p data-t="a3">نزّل التطبيق، وبالحاسبة فعّل المزامنة من الإعدادات وامسح الكود بالجوال. لازم الجهازين على نفس الوايفاي.</p></details>
+      <details class="glass rv"><summary data-t="q4">ينفع للمدرسة لو بس للجامعة؟</summary><p data-t="a4">للكل. تختار مرحلتك أول مرة، والبرنامج يغيّر المصطلحات والمعدل حسبها (درس وحصة ومدرّس بدل محاضرة وأستاذ).</p></details>
+      <details class="glass rv"><summary data-t="q5">إذا خربت الحاسبة تروح ملفاتي؟</summary><p data-t="a5">سوّي نسخة كاملة من الإعدادات ← النسخ الاحتياطي، أو خليه ينسخ لوحده على فلاشة أو OneDrive. وإذا جوالك مربوط، كل موادك عليه همينة.</p></details>
+      <details class="glass rv"><summary data-t="q6">أكو نسخة للآيفون؟</summary><p data-t="a6">حالياً لا، بس Windows وأندرويد (جوال وتاب).</p></details>
+    </div>
+  </section>
+
+  <section class="final" data-shape="4" data-side="0" data-scale="1.45" data-hud="08">
+    <h2 class="split huge" data-t="fin_title">جاهز تبدي؟</h2>
+    <a class="btn primary big mag" href="#download" id="dlFinal"><span data-t="fin_btn">نزّل مُذاكِر مجاناً</span></a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand"><img src="img/logo.png" alt="" width="28" height="28"><span data-t="brand">مُذاكِر</span></div>
+      <p data-t="foot">صُنع بحب لطلاب العراق. بدون إعلانات، للأبد.</p>
+    </div>
+    <div>
+      <h5 data-t="ft_dl">تنزيل</h5>
+      <ul>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir-Setup.exe">Windows</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir.apk" data-t="d_and_t">أندرويد</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/releases" rel="noopener" data-t="ft_all">كل الإصدارات</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-t="ft_site">الموقع</h5>
+      <ul>
+        <li><a href="#features" data-t="n_features">الميزات</a></li>
+        <li><a href="#gpa" data-t="n_gpa">المعدل</a></li>
+        <li><a href="#faq" data-t="n_faq">أسئلة</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-t="ft_more">أكثر</h5>
+      <ul>
+        <li><a href="https://github.com/ZombieBi77/Muthakir" rel="noopener" data-t="ft_code">الكود المصدري</a></li>
+        <li><a href="https://github.com/ZombieBi77/Muthakir/issues" rel="noopener" data-t="ft_bug">بلّغ عن مشكلة</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-bot">
+    <span><span data-t="ft_ver">الإصدار</span> <b class="mono" id="footVer">2.9.0</b></span>
+    <button class="to-top" id="toTop" type="button"><span data-t="ft_top">للأعلى</span> ↑</button>
+  </div>
+</footer>
+
+<script src="gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
