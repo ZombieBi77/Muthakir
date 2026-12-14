@@ -236,6 +236,11 @@ function startReveals() {
     const pct = Math.round(shown * 100);
     num.textContent = String(pct).padStart(3, "0"); bar.style.width = pct + "%";
     if (shown < 1 && now - t0 < 6000) return requestAnimationFrame(run);
+    finish();
+  };
+  let finished = false;
+  const finish = () => {
+    if (finished) return; finished = true;
     num.textContent = "100"; bar.style.width = "100%";
     setTimeout(() => {
       $("#loader").classList.add("out");
@@ -244,7 +249,8 @@ function startReveals() {
       setTimeout(startReveals, 250);
     }, 220);
   };
-  if (STILL) { $("#loader").classList.add("out"); document.documentElement.classList.remove("loading"); startReveals(); }
+  setTimeout(finish, 7000); // never keep the page waiting, even in a background tab
+  if (STILL) { finished = true; $("#loader").classList.add("out"); document.documentElement.classList.remove("loading"); startReveals(); }
   else requestAnimationFrame(run);
 })();
 
