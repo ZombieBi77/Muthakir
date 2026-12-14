@@ -1,134 +1,17 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="loading">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مُذاكِر — منظّم دراستك ومحاضراتك</title>
-<meta name="description" content="مُذاكِر: برنامج مجاني لتنظيم الدراسة والمحاضرات على Windows وأندرويد. بدون إعلانات، بدون حساب، ويشتغل بدون إنترنت.">
-<meta name="theme-color" content="#050507">
-<meta property="og:title" content="مُذاكِر — منظّم دراستك ومحاضراتك">
-<meta property="og:description" content="موادك، محاضراتك، امتحاناتك ومعدلك بمكان واحد. مجاني وبدون إعلانات، على Windows وأندرويد.">
-<meta property="og:image" content="img/ar-dashboard.webp">
-<meta property="og:type" content="website">
-<link rel="icon" href="img/favicon.png">
-<link rel="preload" href="fonts/IBMPlexSansArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<title>مُذاكِر انتقل إلى muthakir-app.pages.dev</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://muthakir-app.pages.dev/">
+<meta http-equiv="refresh" content="0; url=https://muthakir-app.pages.dev/">
+<script>
+  // keep the page, query and #anchor when forwarding (…/Muthakir/v1/ → muthakir-app.pages.dev/v1/)
+  var p = location.pathname.replace(/^\/Muthakir/i, "") || "/";
+  location.replace("https://muthakir-app.pages.dev" + p + location.search + location.hash);
+</script>
+<style>body{background:#050507;color:#f5f4fa;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#a68bff}</style>
 </head>
-<body>
-<div class="loader" id="loader" aria-hidden="true">
-  <img src="img/logo.png" alt="" width="64" height="64">
-  <div class="ld-count mono"><span id="ldNum">000</span></div>
-  <div class="ld-bar"><i id="ldBar"></i></div>
-</div>
-
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="fallback-bg" aria-hidden="true"><span></span><span></span></div>
-<div class="vignette" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"></i></div>
-<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-<header class="bar top">
-  <a class="brand" href="#top"><img src="img/logo.png" alt="" width="30" height="30"><span data-t="brand">مُذاكِر</span></a>
-  <div class="bar-end">
-    <button class="lang mono" id="lang" type="button" aria-label="Language">EN</button>
-    <a class="btn line sm mag" id="dlTop" href="#start"><span data-t="n_download">تنزيل</span></a>
-  </div>
-</header>
-
-<div class="bar bottom" aria-hidden="true">
-  <div class="hud mono"><span id="hudSec">01</span><i></i><span id="hudBar"><b></b></span><span class="dim">05</span></div>
-  <div class="hud-note" data-t="hud_note">مجاني · بدون إعلانات</div>
-</div>
-
-<main id="top">
-  <section class="hero" data-shape="0" data-side="1" data-scale="0.8" data-my="0.62" data-hud="01">
-    <div class="wrap hero-in">
-      <p class="label rv" data-t="h_label">منظّم دراستك · Windows وأندرويد</p>
-      <h1 class="split" data-t="h_title">مُذاكِر</h1>
-      <p class="tag rv" data-t="h_tag">ذاكر أذكى، مو أكثر.</p>
-      <div class="cta rv">
-        <a class="btn solid mag" id="dlMain" href="#start">
-          <span class="os-ic" id="dlIcon"></span>
-          <span id="dlLabel" data-t="dl_generic">تنزيل مجاني</span>
-        </a>
-        <span class="size mono" id="dlSize"></span>
-      </div>
-    </div>
-    <div class="scroll-hint" aria-hidden="true"><i></i></div>
-  </section>
-
-  <section class="show" id="show" data-shape="4" data-scale="0.55" data-alpha="0.45" data-hud="02">
-    <div class="show-stage">
-      <div class="show-win" id="showWin"><img data-shot="dashboard" src="img/ar-dashboard.webp" alt="واجهة مُذاكِر على الحاسبة" width="1200" height="750"></div>
-      <div class="phone show-phone" id="showPhone"><img data-shot="m-dashboard" src="img/ar-m-dashboard.webp" alt="مُذاكِر على الجوال" width="390" height="844"></div>
-    </div>
-  </section>
-
-  <section class="chapters" id="chapters" data-chapters="0,1,2" data-side="1" data-scale="0.95" data-my="0.5" data-hud="03">
-    <div class="ch-stage">
-      <div class="wrap ch-in">
-        <div class="ch-count mono"><span id="chNum">01</span><i></i><span class="dim">03</span></div>
-        <div class="ch-texts">
-          <article class="ch on"><h2 data-t="c1_t">نظّم.</h2><p data-t="c1_d">موادك ومحاضراتك وملازمك وامتحاناتك، بمكان واحد مرتب.</p></article>
-          <article class="ch"><h2 data-t="c2_t">زامن.</h2><p data-t="c2_d">نفس موادك على الحاسبة والجوال. بدون حساب، وكلشي مشفّر.</p></article>
-          <article class="ch"><h2 data-t="c3_t">احسب.</h2><p data-t="c3_d">معدلك الحقيقي على النظام العراقي، ويكلك شكد تحتاج.</p></article>
-        </div>
-        <div class="ch-dots"><i class="on"></i><i></i><i></i></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tour" id="tour" data-shape="4" data-scale="0.9" data-alpha="0.7" data-hud="04">
-    <div class="tour-pin">
-      <div class="wrap tour-head"><p class="label" data-t="tour_label">جولة داخل البرنامج</p><span class="mono dim" id="tourNum">01 / 05</span></div>
-      <div class="tour-track" id="tourTrack">
-        <figure class="slide"><img data-shot="dashboard" src="img/ar-dashboard.webp" alt="" loading="lazy" width="1200" height="750"></figure>
-        <figure class="slide"><img data-shot="subject" src="img/ar-subject.webp" alt="" loading="lazy" width="1200" height="750"></figure>
-        <figure class="slide"><img data-shot="timetable" src="img/ar-timetable.webp" alt="" loading="lazy" width="1200" height="750"></figure>
-        <figure class="slide"><img data-shot="focus" src="img/ar-focus.webp" alt="" loading="lazy" width="1200" height="750"></figure>
-        <figure class="slide"><img data-shot="semesters" src="img/ar-semesters.webp" alt="" loading="lazy" width="1200" height="750"></figure>
-      </div>
-      <div class="wrap tour-bar"><i id="tourBar"></i></div>
-    </div>
-  </section>
-
-  <section class="final" id="start" data-shape="5" data-side="1" data-scale="0.95" data-my="0.55" data-hud="05">
-    <div class="wrap final-in">
-      <h2 class="split huge" data-t="fin_title">ابدأ هسه.</h2>
-      <div class="dl-row rv">
-        <a class="btn solid big mag" id="btnWin" href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir-Setup.exe">
-          <span class="os-ic"><svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></span>
-          <span class="col"><b>Windows</b><small class="mono" id="sizeWin"></small></span>
-        </a>
-        <a class="btn line big mag" id="btnAnd" href="https://github.com/ZombieBi77/Muthakir/releases/latest/download/Muthakir.apk">
-          <span class="os-ic"><svg viewBox="0 0 24 24"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.4 11.4 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span>
-          <span class="col"><b data-t="and">أندرويد</b><small class="mono" id="sizeAnd"></small></span>
-        </a>
-      </div>
-      <p class="facts rv" data-t="facts">مجاني · بدون إعلانات · بياناتك على جهازك</p>
-      <p class="note rv" id="iosNote" hidden data-t="ios">مُذاكِر بعده ما متوفر للآيفون والماك. افتح الصفحة من حاسبة Windows أو جوال أندرويد.</p>
-      <div class="faq rv">
-        <details><summary data-t="q1">يحتاج إنترنت؟</summary><p data-t="a1">لا. كلشي يشتغل بدون إنترنت، والإنترنت بس للتحديثات.</p></details>
-        <details><summary data-t="q2">شلون أربط الجوال؟</summary><p data-t="a2">بالحاسبة: الإعدادات ← المزامنة، وامسح الكود بالجوال. الجهازين على نفس الوايفاي.</p></details>
-        <details><summary data-t="q3">طلعلي تحذير وقت التنصيب</summary><p data-t="a3">طبيعي لأن البرنامج جديد. بالحاسبة اضغط «More info» ثم «Run anyway»، وبالجوال اسمح للمتصفح يثبّت التطبيقات.</p></details>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="foot wrap">
-  <span><span data-t="brand">مُذاكِر</span> <b class="mono" id="footVer">2.9.1</b></span>
-  <nav>
-    <a href="https://github.com/ZombieBi77/Muthakir/releases" rel="noopener" data-t="ft_all">كل الإصدارات</a>
-    <a href="https://github.com/ZombieBi77/Muthakir" rel="noopener" data-t="ft_code">الكود المصدري</a>
-    <a href="https://github.com/ZombieBi77/Muthakir/issues" rel="noopener" data-t="ft_bug">بلّغ عن مشكلة</a>
-    <button class="to-top" id="toTop" type="button" aria-label="top">↑</button>
-  </nav>
-</footer>
-
-<script src="gl.js"></script>
-<script src="app.js"></script>
-</body>
+<body><p>مُذاكِر صار على <a href="https://muthakir-app.pages.dev/">muthakir-app.pages.dev</a></p></body>
 </html>

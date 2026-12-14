@@ -2,7 +2,7 @@
 
 منظّم دراسة ومحاضرات للطلاب بكل المراحل، يشتغل بدون إنترنت على Windows 10 و 11، وعلى أندرويد 8 فما فوق، ومواد الطالب تتزامن بين الجهازين.
 
-**[الموقع](https://zombiebi77.github.io/Muthakir/)** · **[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)**: ملف `Muthakir-Setup.exe` للحاسبة، وملف `Muthakir.apk` للجوال (أندرويد يطلب السماح بالتثبيت من المتصفح أول مرة). البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
+**[الموقع](https://muthakir-app.pages.dev/)** · **[تنزيل آخر إصدار](https://github.com/ZombieBi77/Muthakir/releases/latest)**: ملف `Muthakir-Setup.exe` للحاسبة، وملف `Muthakir.apk` للجوال (أندرويد يطلب السماح بالتثبيت من المتصفح أول مرة). البرنامج غير موقّع رقمياً، فإذا ظهر تحذير Windows اضغط «More info» ثم «Run anyway». من الإصدار 2.6 البرنامج يخبرك بنفسه عند نزول تحديث جديد ويثبّته بضغطة.
 
 *Muthakir is an offline study and lecture organizer for Windows and Android (Arabic and English) with private Wi-Fi sync, built with Rust and Tauri 2.*
 
@@ -62,6 +62,11 @@ tools/      توليد الأيقونة وخادم المعاينة
 
 ## الخصوصية
 كل البيانات تبقى على حاسبة الطالب. البرنامج يتصل بالإنترنت فقط لقراءة رقم آخر إصدار من GitHub (يمكن إيقافه من الإعدادات ← النظام)، ولتشغيل روابط YouTube التي يضيفها الطالب وجلب عناوينها وصورها.
+
+## الموقع
+ملفات الموقع في `site/`، ومنشور مجاناً على Cloudflare Pages: https://muthakir-app.pages.dev/
+للنشر بعد أي تعديل: `npx wrangler pages deploy site --project-name muthakir-app --branch main`
+مجلد `docs/` بس يحوّل العنوان القديم على GitHub Pages للعنوان الجديد.
 
 ## نشر إصدار جديد
 1. ارفع الرقم في `app/Cargo.toml` و `setup/Cargo.toml` وملفي `tauri.conf.json`.
