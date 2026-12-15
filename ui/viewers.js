@@ -44,10 +44,10 @@ function viewerShell(id, file, extra, body) {
   const el = document.createElement("div");
   el.id = id;
   el.className = "fv";
-  el.innerHTML = `<div class="fv-bar"><span class="fv-ic">${ic("file")}</span><b class="fv-name" title="${esc(file.name)}">${esc(file.name)}</b><span class="fv-pos muted" id="${id}Pos"></span>
+  el.innerHTML = `<div class="fv-bar" data-tauri-drag-region><span class="fv-ic">${ic("file")}</span><b class="fv-name" title="${esc(file.name)}">${esc(file.name)}</b><span class="fv-pos muted" id="${id}Pos"></span>
       <span style="flex:1"></span>${extra}
       ${file.linkId ? `<button class="btn sm ghost" data-act="ytExternal" data-url="${esc(file.path)}">${ic("external")}${t("yt_open")}</button>` : `<button class="btn sm ghost" data-act="openExternal" data-path="${esc(file.path)}">${ic("external")}${t("open_original")}</button>`}
-      <button class="btn icon sm" data-fv-close>${ic("x")}</button></div>${body}`;
+      <button class="btn icon sm" data-fv-close>${ic("x")}</button>${winBtns()}</div>${body}`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add("on"));
   return el;

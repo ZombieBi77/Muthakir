@@ -80,12 +80,22 @@ function renderAll(animate) {
 }
 
 // ───────────────────────── chrome: window, search, drag-drop, shortcuts ─────────────────────────
+/** Window buttons for bars that cover the title bar. */
+function winBtns() {
+  if (!T || MOBILE) return "";
+  return `<div class="win-btns in-bar"><button data-win="min" title="—"><svg class="i"><use href="#i-min" /></svg></button><button data-win="max" title="□"><svg class="i"><use href="#i-max" /></svg></button><button data-win="close" class="close" title="×"><svg class="i"><use href="#i-x" /></svg></button></div>`;
+}
 function wireChrome() {
   if (T && !MOBILE) {
     const w = T.window.getCurrentWindow();
     $("#wMin").onclick = () => w.minimize();
     $("#wMax").onclick = () => w.toggleMaximize();
     $("#wClose").onclick = () => w.close();
+    // the same three buttons inside the full-screen viewers (PDF, Word, slides, video)
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-win]");
+      if (b) ({ min: () => w.minimize(), max: () => w.toggleMaximize(), close: () => w.close() })[b.dataset.win]();
+    });
     T.webview.getCurrentWebview().onDragDropEvent((ev) => {
       const p = ev.payload;
       if (p.type === "enter" || p.type === "over") $("#dropOverlay").classList.add("show");

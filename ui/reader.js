@@ -28,7 +28,7 @@ const Reader = {
     el.id = "reader";
     el.className = "reader mode-" + this.mode();
     el.innerHTML = `
-      <div class="rd-bar">
+      <div class="rd-bar" data-tauri-drag-region>
         <button class="btn icon sm ghost" data-rd="close" title="${t("close")}">${ic("x")}</button>
         <div class="rd-title"><b>${esc(file.name)}</b><span class="muted">${this.owner ? esc(this.owner.label) : ""}</span></div>
         <div class="rd-group"><input id="rdPage" class="input" value="${startPage}"><span class="muted" id="rdTotal">/ …</span></div>
@@ -36,6 +36,7 @@ const Reader = {
         <div class="rd-modes">${["light", "sepia", "dark"].map((m) => `<button data-rd="mode" data-m="${m}" title="${t("rd_" + m)}">${{ light: "☀️", sepia: "📜", dark: "🌙" }[m]}</button>`).join("")}</div>
         <button class="btn sm" data-rd="side">${ic("note")}${t("rd_notes")} <span class="cnt" id="rdCnt">${this.listed().length}</span></button>
         <button class="btn icon sm ghost" data-rd="external" title="${t("open_external")}">${ic("external")}</button>
+        ${winBtns()}
       </div>
       <div class="rd-main">
         <div class="rd-view"><div class="rd-scroll" id="rdScroll"><div class="rd-pages" id="rdPages"><div class="rd-loading"><div class="spinner"></div>${t("loading")}</div></div></div><div class="rd-tools" id="rdTools"></div></div>

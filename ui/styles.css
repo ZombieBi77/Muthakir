@@ -108,6 +108,8 @@ svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-widt
 .win-btns button:hover { background: var(--surface2); color: var(--text); }
 .win-btns button.close:hover { background: #e81123; color: #fff; }
 .win-btns svg.i { width: 15px; height: 15px; }
+.win-btns.in-bar { align-self: stretch; margin-inline-end: -14px; margin-inline-start: 4px; padding-inline-start: 8px; border-inline-start: 1px solid var(--border); }
+.rd-bar .win-btns.in-bar { margin-inline-end: -12px; }
 
 .search { position: relative; width: min(460px, 42vw); }
 .search input {
