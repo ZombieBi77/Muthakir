@@ -15,6 +15,7 @@ body.mobile { font-size: 15px; overscroll-behavior: none; }
 
 /* top bar */
 .mobile .titlebar { gap: 8px; padding: 0 10px; }
+.mobile .upd-pill { height: 30px; padding: 0 12px; margin: 0; } .mobile .upd-pill :is(span, b, i) { display: none; }
 .mobile .titlebar .brand { width: auto; } .mobile #brandName, .mobile .win-btns, .mobile .search kbd, .mobile .titlebar .drag { display: none; }
 .mobile .search { flex: 1; width: auto; } .mobile .search input { height: 40px; padding-inline-end: 12px; } .mobile .search > svg.i { top: 11px; }
 .mobile .search-results { position: fixed; top: 54px; inset-inline: 8px; max-height: calc(100dvh - 130px); }

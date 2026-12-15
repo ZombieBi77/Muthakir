@@ -9,9 +9,11 @@ const Updater = {
     try {
       this.info = await api("check_update");
       if (this.info.version) {
-        renderSidebar(); Mobile.paint();
-        const seen = localStorage.getItem("upd-seen") === this.info.version; // the phone has no sidebar card: show the window once
-        if (manual || (MOBILE && !seen)) { localStorage.setItem("upd-seen", this.info.version); this.open(); }
+        renderSidebar(); Mobile.paint(); this.paintPill();
+        // a new version opens its window once by itself; "Later" leaves the button in the title bar
+        const seen = localStorage.getItem("upd-seen") === this.info.version;
+        const busy = $("#modalRoot")?.children.length || $("#onboard") || $("#reader, .fv");
+        if (manual || (!seen && !busy)) { localStorage.setItem("upd-seen", this.info.version); this.open(); }
       }
       else if (manual) toast(t("upd_latest", { v: this.info.current }));
     } catch (e) { if (manual) toast(t("upd_offline"), true); else console.warn(e); }
@@ -34,6 +36,13 @@ const Updater = {
     return `<div class="card"><h3>${ic("download")}${t("upd_title")}</h3>
       <div class="set-row"><span>${t("upd_auto")}<small class="muted rm-sub">${t("upd_auto_hint")}</small></span><div class="switch ${D.settings.updateCheck !== false ? "on" : ""}" data-act="updToggle"></div></div>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button class="btn sm" data-act="updCheck">${t("upd_check")}</button><span class="muted" id="updState">${this.info ? (this.info.version ? t("upd_ver", { v: esc(this.info.version) }) : t("upd_latest", { v: esc(this.info.current) })) : ""}</span></div></div>`;
+  },
+  /** Big green button in the title bar, there until the update is installed. */
+  paintPill() {
+    const p = $("#updPill");
+    if (!p) return;
+    p.hidden = !this.info?.version;
+    if (this.info?.version) p.innerHTML = `<i></i>${ic("download")}<span>${t("upd_new")}</span><b>${esc(this.info.version)}</b><em>${t("upd_now")}</em>`;
   },
   paintCard() {
     const el = $("#updState");
