@@ -230,8 +230,14 @@ async fn install(app: AppHandle, dir: String, desktop: bool, start_menu: bool) -
         }
     }
     let icon_ok = fs::write(&icon, APP_ICON).is_ok();
-    for folder in shortcut_dirs(desktop, start_menu) {
-        create_shortcut(&folder.join(format!("{SHORTCUT}.lnk")), &exe, &dir, if icon_ok { &icon } else { &exe })?;
+    // new shortcuts the student picked, plus the ones already there (an update re-points
+    // them at this version's icon file, so the desktop shows the new logo)
+    let wanted = shortcut_dirs(desktop, start_menu);
+    for folder in shortcut_dirs(true, true) {
+        let lnk = folder.join(format!("{SHORTCUT}.lnk"));
+        if wanted.contains(&folder) || lnk.exists() {
+            create_shortcut(&lnk, &exe, &dir, if icon_ok { &icon } else { &exe })?;
+        }
     }
 
     // 4) Add/Remove programs entry
