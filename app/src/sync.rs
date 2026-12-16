@@ -243,7 +243,7 @@ fn list<'a>(v: &'a Value, k: &str) -> &'a [Value] {
 
 /// Whole data. `l` is this device, `r` the other one.
 pub fn merge_data(base: &Value, l: &Value, r: &Value) -> Value {
-    let blank = |v: &Value| list(v, "subjects").is_empty() && list(v, "lectures").is_empty();
+    let blank = |v: &Value| list(v, "subjects").is_empty() && list(v, "lectures").is_empty() && list(v, "skills").is_empty();
     // first sync of a device with nothing on it: simply take the other one
     if base.is_null() && blank(l) != blank(r) {
         return if blank(l) { r.clone() } else { l.clone() };

@@ -11,6 +11,15 @@ const Mock = {
   },
   save() { try { localStorage.setItem("muthakir-mock", JSON.stringify(this.d)); } catch {} },
   id: () => Math.random().toString(36).slice(2, 14),
+  endSkill(d, id, minutes) {
+    const s = d.skills.find((x) => x.id === id && x.runningSince);
+    if (!s) return null;
+    const measured = Math.max(0, Date.now() - s.runningSince) / 60000;
+    const m = Math.min(minutes ?? measured, measured);
+    const since = s.runningSince; s.runningSince = 0;
+    if (m < 0.5) return null;
+    const n = { id: this.id(), skillId: id, start: since, minutes: Math.round(m * 10) / 10 }; d.skillSessions.push(n); return n;
+  },
   async invoke(cmd, a) {
     const d = this.load();
     const r = (() => {
@@ -19,7 +28,7 @@ const Mock = {
           d.lectures.forEach((l) => { l.status ||= l.done ? "mastered" : "new"; l.links ||= []; });
           d.cheats ||= []; d.questions ||= []; d.annotations ||= []; d.reading ||= {}; d.focus ||= [];
           d.subjects.forEach((s) => { s.tracking ||= { absences: [], warnAt: 0, limit: 0, total: 100, finalMax: 60, passMark: 50, grades: [] }; });
-          d.classes ||= []; d.attendance ||= {}; d.reminded ||= {}; d.progress ||= {}; d.videoNotes ||= [];
+          d.classes ||= []; d.attendance ||= {}; d.reminded ||= {}; d.progress ||= {}; d.videoNotes ||= []; d.skills ||= []; d.skillSessions ||= [];
           d.settings = { reminders: true, classLead: 10, studyReminder: "20:00", examReminderDays: [3, 1], closeToTray: true, gpaScale: "percent", sounds: true, tourDone: false, college: "", department: "", stage: 0, avatar: "", avatarColor: "#7c6cff", alarmTone: "bell", alarmVolume: 0.7, studyAlarm: true, level: "university", section: "", branch: "", prepReminder: "19:00", ...d.settings };
           d.alarms ||= [];
           if (!d.semesters?.length) d.semesters = [{ id: "sem1", name: d.settings.lang === "en" ? "Current semester" : "الفصل الحالي", archived: false, created: Date.now() }];
@@ -90,6 +99,19 @@ const Mock = {
         case "save_tracking": d.subjects.find((s) => s.id === a.subjectId).tracking = a.tracking; return null;
         case "add_focus": { const n = { ...a.session, id: this.id() }; d.focus.push(n); return n; }
         case "delete_focus": d.focus = d.focus.filter((f) => f.id !== a.id); return null;
+        case "upsert_skill": {
+          const s = d.skills.find((x) => x.id === a.skill.id && a.skill.id);
+          if (s) return Object.assign(s, { name: a.skill.name.trim(), icon: a.skill.icon, color: a.skill.color });
+          const n = { ...a.skill, name: a.skill.name.trim(), id: this.id(), created: Date.now(), runningSince: 0 }; d.skills.push(n); return n;
+        }
+        case "delete_skill": d.skills = d.skills.filter((s) => s.id !== a.id); d.skillSessions = d.skillSessions.filter((x) => x.skillId !== a.id); return null;
+        case "skill_start":
+          d.skills.filter((s) => s.runningSince && s.id !== a.id).forEach((s) => this.endSkill(d, s.id));
+          d.skills.forEach((s) => { if (s.id === a.id && !s.runningSince) s.runningSince = Date.now(); });
+          return null;
+        case "skill_stop": return this.endSkill(d, a.id, a.minutes);
+        case "add_skill_time": { const n = { id: this.id(), skillId: a.skillId, start: a.start, minutes: Math.round(a.minutes * 10) / 10 }; d.skillSessions.push(n); return n; }
+        case "delete_skill_session": d.skillSessions = d.skillSessions.filter((x) => x.id !== a.id); return null;
         case "focus_week": {
           const now = new Date(); const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           const start = new Date(day0 - ((day0.getDay() + 1) % 7) * 864e5 - a.offset * 7 * 864e5);

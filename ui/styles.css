@@ -1463,3 +1463,96 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation-durati
 .gs-target .input { width: 120px; } .gs-target b { color: var(--accent); }
 .gs-exempt { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
 .sg-c { display: contents; } .sg-c > small { display: none; }
+
+/* ───────── Skills: count-up timer + milestone track ───────── */
+.skill-pill { --c: var(--accent); display: none; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 10px; border-radius: 20px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border)); cursor: pointer; margin-inline-end: 8px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; transition: transform .2s; }
+.skill-pill.show { display: flex; animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
+.skill-pill:hover { transform: scale(1.04); }
+.skill-pill .sp-dot, .sk-live-dot, .sk-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--accent)); box-shadow: 0 0 0 0 var(--c, var(--accent)); animation: skPulse 1.6s ease-out infinite; flex: none; }
+@keyframes skPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c, var(--accent)) 70%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+
+.sk-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.sk-tabs::-webkit-scrollbar { display: none; }
+.sk-tab { --c: var(--accent); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all .2s; flex: none; }
+.sk-tab span { font-size: 17px; }
+.sk-tab:hover { color: var(--text); border-color: color-mix(in srgb, var(--c) 50%, var(--border)); transform: translateY(-1px); }
+.sk-tab.on { color: var(--text); background: color-mix(in srgb, var(--c) 15%, var(--surface)); border-color: color-mix(in srgb, var(--c) 60%, transparent); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 18%, transparent); }
+.sk-tab.add { width: 40px; padding: 0; justify-content: center; border-style: dashed; }
+.sk-tab.add:hover { color: var(--accent); border-color: var(--accent); }
+
+.sk-hero { --c: var(--accent); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 30px 24px 24px; max-width: 760px; margin: 0 auto; }
+.sk-glow { position: absolute; width: 520px; height: 520px; top: -150px; left: 50%; margin-left: -260px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 62%); opacity: .55; pointer-events: none; transition: opacity .6s; }
+.sk-hero.on .sk-glow { opacity: 1; animation: breatheGlow 5s ease-in-out infinite; }
+.sk-more { position: absolute; top: 12px; inset-inline-end: 12px; font-size: 20px; letter-spacing: 1px; z-index: 2; }
+
+.sk-ring { position: relative; width: 280px; height: 280px; margin-bottom: 22px; }
+.sk-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.sk-ring-bg { fill: none; stroke: var(--surface2); stroke-width: 10; }
+.sk-ring-arc { fill: none; stroke: var(--c); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 60%, transparent)); transition: stroke-dashoffset 1s linear; }
+.sk-dot-wrap { position: absolute; inset: 0; opacity: 0; transition: transform 1s linear, opacity .4s; pointer-events: none; }
+.sk-dot-wrap i { position: absolute; top: 6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 55%, transparent), 0 0 18px var(--c); }
+.sk-hero.on .sk-dot-wrap { opacity: 1; }
+.sk-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.sk-emoji { font-size: 38px; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--c) 40%, transparent)); }
+.sk-hero.on .sk-emoji { animation: skBob 3s ease-in-out infinite; }
+@keyframes skBob { 50% { transform: translateY(-4px) rotate(-4deg); } }
+.sk-name { color: var(--muted); font-weight: 700; font-size: 14px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-time { font-size: 46px; font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; direction: ltr; line-height: 1.15; margin-top: 4px; }
+.sk-time.idle { font-size: 34px; letter-spacing: 0; direction: inherit; }
+.sk-state { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--c); }
+.sk-state.idle { color: var(--muted); }
+
+.sk-go { --b: var(--c); display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 210px; height: 58px; padding: 0 32px; border: 0; border-radius: 30px; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 55%, #000)); box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 40%, transparent); transition: transform .18s, box-shadow .25s, filter .2s; position: relative; }
+.sk-go svg.i { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.sk-go:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 38px color-mix(in srgb, var(--c) 50%, transparent); filter: brightness(1.06); }
+.sk-go:active { transform: scale(.97); }
+.sk-go:not(.stop)::after { content: ""; position: absolute; inset: -6px; border-radius: 36px; border: 2px solid color-mix(in srgb, var(--c) 50%, transparent); animation: skRipple 2.4s ease-out infinite; pointer-events: none; }
+@keyframes skRipple { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.12); } }
+.sk-go.stop { color: var(--text); background: var(--surface2); box-shadow: none; border: 1px solid var(--border); }
+.sk-go.stop svg.i { color: var(--danger); }
+.sk-go.stop:hover { border-color: var(--danger); }
+
+.sk-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 520px; margin: 26px 0 8px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; }
+.sk-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; }
+.sk-stats > div + div { border-inline-start: 1px solid var(--border); }
+.sk-stats b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.sk-stats span { font-size: 12px; color: var(--muted); }
+
+.sk-track { position: relative; width: 100%; max-width: 560px; height: 62px; margin-top: 22px; }
+.sk-rail { position: absolute; top: 10px; inset-inline: 0; height: 6px; border-radius: 6px; background: var(--surface2); }
+.sk-fill { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); transition: width 1.1s cubic-bezier(.2,.9,.2,1); overflow: hidden; }
+.sk-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: translateX(-100%); animation: skShine 2.8s ease-in-out infinite; }
+@keyframes skShine { 60%, 100% { transform: translateX(100%); } }
+.sk-stop { position: absolute; top: 0; inset-inline-start: var(--x); width: 44px; margin-inline-start: -22px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.sk-stop i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--border); transition: all .3s; }
+.sk-stop i svg.i { width: 14px; height: 14px; stroke-width: 3; color: #fff; }
+.sk-stop span { font-size: 12.5px; font-weight: 750; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sk-stop.done i { background: var(--c); border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+.sk-stop.done span { color: var(--text); }
+.sk-stop.next i { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface)); animation: skPulse 1.8s ease-out infinite; }
+.sk-stop.next span { color: var(--c); font-size: 14px; }
+.sk-next { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; margin-top: 2px; }
+.sk-next b { font-size: 14.5px; }
+.sk-next span { font-size: 12.5px; color: var(--muted); }
+.sk-master { margin-top: 22px; padding: 12px 20px; border-radius: 14px; font-weight: 800; background: linear-gradient(120deg, color-mix(in srgb, var(--c) 25%, transparent), color-mix(in srgb, #fbbf24 25%, transparent)); }
+
+.sk-empty { max-width: 640px; margin: 10px auto; text-align: center; padding: 40px 26px 34px; position: relative; overflow: hidden; }
+.sk-empty::before { content: ""; position: absolute; width: 420px; height: 420px; top: -210px; left: 50%; margin-left: -210px; border-radius: 50%; background: radial-gradient(circle, var(--glow), transparent 65%); pointer-events: none; }
+.sk-empty h2 { margin: 18px 0 6px; font-size: 23px; position: relative; }
+.sk-empty p { margin: 0 auto 24px; max-width: 380px; position: relative; }
+.sk-empty-art { width: 92px; height: 92px; margin: 0 auto; border-radius: 30px; display: grid; place-items: center; font-size: 46px; background: linear-gradient(140deg, var(--surface2), var(--surface)); border: 1px solid var(--border); box-shadow: 0 14px 34px var(--glow); position: relative; animation: skBob 3.4s ease-in-out infinite; }
+.sk-presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; position: relative; }
+.sk-preset { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; animation: skIn .5s cubic-bezier(.2,1.3,.4,1) backwards; animation-delay: calc(var(--i) * 45ms + 120ms); }
+.sk-preset span { font-size: 19px; }
+.sk-preset:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 22px var(--glow); }
+.sk-preset.other { color: var(--muted); border-style: dashed; }
+@keyframes skIn { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+
+.sk-long { text-align: center; }
+.sk-long-ic { font-size: 40px; margin-bottom: 4px; }
+.sk-long .row { text-align: start; }
+.sk-menu-head { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 10px; } .sk-menu-head span { font-size: 26px; }
+.sk-menu { width: min(360px, 92vw); }
+.sk-menu .me-row { cursor: pointer; border-radius: 0; } .sk-menu .me-row:hover { color: var(--accent); } .sk-menu .me-row.danger { color: var(--danger); }
+.sk-log { max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; }
+.sk-log .fl { font-size: 13.5px; padding: 8px; } .sk-log .fl:hover { background: var(--surface2); }

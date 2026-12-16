@@ -421,6 +421,33 @@ pub struct Data {
     /// file id (or album / video key) → where the student stopped
     pub progress: HashMap<String, Progress>,
     pub video_notes: Vec<VideoNote>,
+    pub skills: Vec<Skill>,
+    pub skill_sessions: Vec<SkillSession>,
+}
+
+/// Something learned on one's own (programming, a language…), timed with a count-up timer.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Skill {
+    pub id: String,
+    pub name: String,
+    pub icon: String,
+    pub color: String,
+    pub created: i64,
+    /// when its timer was started (ms), 0 = not running. Kept here so it survives a restart
+    /// and follows the student to the other device.
+    pub running_since: i64,
+}
+
+/// One stretch of time spent on a skill.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SkillSession {
+    pub id: String,
+    pub skill_id: String,
+    /// start time, ms since epoch
+    pub start: i64,
+    pub minutes: f64,
 }
 
 /// A note written while watching a video, tied to the moment it was written.

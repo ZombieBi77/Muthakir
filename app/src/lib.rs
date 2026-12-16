@@ -1042,6 +1042,98 @@ fn delete_focus(store: State<Store>, id: String) -> R<()> {
     })
 }
 
+// ───────────────────────── skills (count-up timer) ─────────────────────────
+
+/// Ends a running skill timer and logs the time. `minutes` replaces the measured time
+/// (the student forgot it running and corrected it). Nothing is logged under half a minute.
+fn end_skill(d: &mut Data, id: &str, minutes: Option<f64>) -> Option<SkillSession> {
+    let s = d.skills.iter_mut().find(|s| s.id == id && s.running_since > 0)?;
+    let since = std::mem::take(&mut s.running_since);
+    let measured = (now_ms() - since).max(0) as f64 / 60000.0;
+    let minutes = minutes.unwrap_or(measured).clamp(0.0, measured.max(0.0));
+    (minutes >= 0.5).then(|| {
+        let x = SkillSession { id: new_id(), skill_id: id.into(), start: since, minutes: (minutes * 10.0).round() / 10.0 };
+        d.skill_sessions.push(x.clone());
+        x
+    })
+}
+
+#[tauri::command]
+fn upsert_skill(store: State<Store>, skill: Skill) -> R<Skill> {
+    let name = skill.name.trim().to_string();
+    if name.is_empty() {
+        return Err("name".into());
+    }
+    store.mutate(|d| {
+        if let Some(s) = d.skills.iter_mut().find(|s| s.id == skill.id && !skill.id.is_empty()) {
+            s.name = name;
+            s.icon = skill.icon;
+            s.color = skill.color;
+            return Ok(s.clone());
+        }
+        let s = Skill { id: new_id(), name, created: now_ms(), running_since: 0, ..skill };
+        d.skills.push(s.clone());
+        Ok(s)
+    })
+}
+
+#[tauri::command]
+fn delete_skill(store: State<Store>, id: String) -> R<()> {
+    store.mutate(|d| {
+        d.skills.retain(|s| s.id != id);
+        d.skill_sessions.retain(|x| x.skill_id != id);
+        Ok(())
+    })
+}
+
+/// Starts a skill's timer. Only one runs at a time: another running one is stopped and saved.
+#[tauri::command]
+fn skill_start(store: State<Store>, id: String) -> R<()> {
+    store.mutate(|d| {
+        if !d.skills.iter().any(|s| s.id == id) {
+            return Err("skill not found".into());
+        }
+        let others: Vec<String> = d.skills.iter().filter(|s| s.running_since > 0 && s.id != id).map(|s| s.id.clone()).collect();
+        for o in others {
+            end_skill(d, &o, None);
+        }
+        let s = d.skills.iter_mut().find(|s| s.id == id).unwrap();
+        if s.running_since == 0 {
+            s.running_since = now_ms();
+        }
+        Ok(())
+    })
+}
+
+#[tauri::command]
+fn skill_stop(store: State<Store>, id: String, minutes: Option<f64>) -> R<Option<SkillSession>> {
+    store.mutate(|d| Ok(end_skill(d, &id, minutes)))
+}
+
+/// Time learned away from the timer, added by hand.
+#[tauri::command]
+fn add_skill_time(store: State<Store>, skill_id: String, start: i64, minutes: f64) -> R<SkillSession> {
+    if !(minutes > 0.0 && minutes <= 24.0 * 60.0) {
+        return Err("minutes".into());
+    }
+    store.mutate(|d| {
+        if !d.skills.iter().any(|s| s.id == skill_id) {
+            return Err("skill not found".into());
+        }
+        let x = SkillSession { id: new_id(), skill_id, start, minutes: (minutes * 10.0).round() / 10.0 };
+        d.skill_sessions.push(x.clone());
+        Ok(x)
+    })
+}
+
+#[tauri::command]
+fn delete_skill_session(store: State<Store>, id: String) -> R<()> {
+    store.mutate(|d| {
+        d.skill_sessions.retain(|x| x.id != id);
+        Ok(())
+    })
+}
+
 /// `offset` = weeks back from the current week (0 = this week).
 #[tauri::command]
 fn focus_week(store: State<Store>, offset: i64) -> FocusWeek {
@@ -1867,7 +1959,8 @@ pub fn run() {
             backup_set_auto, backup_run_auto, upsert_class, delete_class, set_attendance, upsert_semester,
             delete_semester, set_subject_grade, startup_hidden, autostart_get, autostart_set, test_notification, alarm_schedule, alarm_cancel,
             upsert_alarm, delete_alarm, yt_title, yt_channel, set_timetable_image, pick_avatar, check_update, install_update, set_progress, office_to_pdf, docx_html, pptx_deck,
-            upsert_video_note, delete_video_note, set_bars, take_shared, take_open, sync_info, sync_enable, sync_forget, sync_pair, sync_now
+            upsert_video_note, delete_video_note, set_bars, take_shared, take_open, sync_info, sync_enable, sync_forget, sync_pair, sync_now,
+            upsert_skill, delete_skill, skill_start, skill_stop, add_skill_time, delete_skill_session
         ])
         .run(tauri::generate_context!())
         .expect("error while running Muthakir");

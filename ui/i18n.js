@@ -1,6 +1,14 @@
 // Translations — Arabic (default) and English
 window.I18N = {
   ar: {
+    nav_skills: "المهارات", sk_sub: "كل دقيقة تتعلمها تنحسب وتتجمّع", sk_empty_t: "شنو دا تتعلم هسه؟", sk_empty_b: "اختار مهارة، شغّل المؤقت وإنت تتعلم، وخلي الساعات تتجمّع.",
+    sk_presets: "برمجة|إنكليزي|رسم|عزف|قراءة|رياضة|تصميم|كتابة", sk_custom: "غيرها…", sk_new: "مهارة جديدة", sk_edit: "تعديل المهارة", sk_name: "اسم المهارة", sk_name_ph: "مثلاً: برمجة",
+    sk_start: "ابدأ", sk_stop: "إنهاء", sk_running: "دا تتعلم", sk_idle: "مجموعك", sk_today: "اليوم", sk_week: "هذا الأسبوع", sk_days: "أيام التعلّم",
+    sk_next: "باقي {t} على {h}", sk_eta: "بهالسرعة توصلها خلال {d}", sk_eta_today: "بهالسرعة توصلها اليوم", sk_first: "أول ساعة هي الأصعب. ابدأ وبس.",
+    sk_reached: "🎉 {s}: وصلت {h}!", sk_all_done: "وصلت 10,000 ساعة. إنت أستاذ بيها هسه 👑", sk_saved: "انضاف {m} لـ{s}", sk_short: "أقل من دقيقة، ما انحسبت",
+    sk_long_t: "المؤقت ظل شغّال {t}", sk_long_b: "نسيته شغّال؟ اكتب الوقت اللي تعلمته فعلاً.", sk_keep_all: "احسبها كلها", sk_hours: "ساعات", sk_minutes: "دقائق",
+    sk_add_time: "أضف وقت يدوي", sk_add_time_b: "تعلمت بعيد عن المؤقت؟ ضيف وقتك هنا.", sk_date: "اليوم", sk_log: "السجل", sk_log_empty: "ماكو جلسات بعد",
+    sk_delete: "حذف المهارة", sk_delete_q: "تحذف المهارة وكل الوقت المحسوب بيها؟", sk_switched: "وكف مؤقت {s} وانحفظ وقته", sk_open: "افتح المهارات",
     appName: "مُذاكِر",
     tagline: "منظّم دراستك ومحاضراتك",
     nav_dashboard: "الرئيسية", nav_subjects: "المواد", nav_exams: "الامتحانات", nav_schedule: "خطة المراجعة", nav_settings: "الإعدادات",
@@ -183,6 +191,14 @@ window.I18N = {
     wifi_to: "تنزل في", wifi_waiting: "بانتظار الملفات…", wifi_got: "وصل {n} ملف", wifi_firewall: "إذا طلع تنبيه جدار حماية Windows اختر «السماح» للشبكات الخاصة.", wifi_auto_stop: "يتوقف تلقائياً بعد 20 دقيقة أو عند إغلاق النافذة.", received: "وصل: {name}",
   },
   en: {
+    nav_skills: "Skills", sk_sub: "Every minute you learn counts and adds up", sk_empty_t: "What are you learning?", sk_empty_b: "Pick a skill, start the timer while you learn, and watch the hours add up.",
+    sk_presets: "Programming|English|Drawing|Music|Reading|Sport|Design|Writing", sk_custom: "Something else…", sk_new: "New skill", sk_edit: "Edit skill", sk_name: "Skill name", sk_name_ph: "e.g. Programming",
+    sk_start: "Start", sk_stop: "Finish", sk_running: "Learning", sk_idle: "Your total", sk_today: "Today", sk_week: "This week", sk_days: "Days learning",
+    sk_next: "{t} to go to {h}", sk_eta: "At this pace: in {d}", sk_eta_today: "At this pace: today", sk_first: "The first hour is the hardest. Just start.",
+    sk_reached: "🎉 {s}: {h} reached!", sk_all_done: "10,000 hours. You've mastered it 👑", sk_saved: "Added {m} to {s}", sk_short: "Under a minute, not counted",
+    sk_long_t: "The timer ran for {t}", sk_long_b: "Forgot it running? Enter the time you actually learned.", sk_keep_all: "Count it all", sk_hours: "Hours", sk_minutes: "Minutes",
+    sk_add_time: "Add time manually", sk_add_time_b: "Learned away from the timer? Add the time here.", sk_date: "Day", sk_log: "History", sk_log_empty: "No sessions yet",
+    sk_delete: "Delete skill", sk_delete_q: "Delete this skill and all its time?", sk_switched: "Stopped {s} and saved its time", sk_open: "Open skills",
     appName: "Muthakir",
     tagline: "Your study & lecture organizer",
     nav_dashboard: "Dashboard", nav_subjects: "Subjects", nav_exams: "Exams", nav_schedule: "Study plan", nav_settings: "Settings",

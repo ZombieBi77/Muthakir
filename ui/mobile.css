@@ -140,3 +140,13 @@ body.mobile { font-size: 15px; overscroll-behavior: none; }
 .mobile .sg-table[style*="--cols"] .sg-band { align-self: end; }
 .mobile .sg-table[style*="--cols"] .sg-row select { grid-column: auto; }
 .mobile .sg-table[style*="--cols"] .sg-c:has(input[type=checkbox]) { align-items: center; }
+
+/* skills */
+.mobile .skill-pill { transform: scale(.9); padding: 0 9px; margin-inline-end: 4px; } .mobile .skill-pill .sp-i { display: none; }
+.mobile .sk-hero { padding: 22px 14px 18px; }
+.mobile .sk-ring { width: 240px; height: 240px; }
+.mobile .sk-time { font-size: 38px; }
+.mobile .sk-go { width: 100%; }
+.mobile .sk-stats b { font-size: 15px; }
+.mobile .sk-track { width: calc(100% - 20px); }
+.mobile .sk-preset { height: 42px; padding: 0 13px; }

@@ -259,6 +259,7 @@ const NAV = [
   ["timetable", "table", "nav_g_schedule", ["timetable", "exams"]],
   ["schedule", "clock", "nav_g_study", ["schedule", "focus", "alerts"]],
   ["semesters", "award", "nav_semesters", ["semesters"]],
+  ["skills", "sprout", "nav_skills", ["skills"]],
 ];
 const HUB_ICON = { timetable: "table", exams: "target", schedule: "calendar", focus: "clock", alerts: "bell" };
 const navGroup = (v) => NAV.find((n) => n[3].includes(v));
@@ -299,7 +300,7 @@ function renderSidebar() {
 
 // ───────────────────────── main views ─────────────────────────
 function renderMain(animate) {
-  const views = { dashboard: viewDashboard, subjects: viewSubjects, subject: viewSubject, timetable: viewTimetable, exams: viewExams, schedule: viewSchedule, focus: viewFocus, alerts: viewAlerts, semesters: viewSemesters, tools: viewTools, settings: viewSettings };
+  const views = { dashboard: viewDashboard, subjects: viewSubjects, subject: viewSubject, timetable: viewTimetable, exams: viewExams, schedule: viewSchedule, focus: viewFocus, alerts: viewAlerts, semesters: viewSemesters, skills: viewSkills, tools: viewTools, settings: viewSettings };
   if (st.view === "subject" && !subj(st.subjectId)) st.view = "subjects";
   const main = $("#main");
   const keep = animate ? 0 : main.scrollTop;
