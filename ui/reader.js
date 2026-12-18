@@ -33,6 +33,7 @@ const Reader = {
         <div class="rd-title"><b>${esc(file.name)}</b><span class="muted">${this.owner ? esc(this.owner.label) : ""}</span></div>
         <div class="rd-group"><input id="rdPage" class="input" value="${startPage}"><span class="muted" id="rdTotal">/ …</span></div>
         <div class="rd-group"><button class="btn icon sm ghost" data-rd="zoomOut">−</button><span id="rdZoom" class="muted">100%</span><button class="btn icon sm ghost" data-rd="zoomIn">+</button><button class="btn sm ghost" data-rd="fit">${t("rd_fit")}</button></div>
+        ${ReadTimer.chipHTML()}
         <div class="rd-modes">${["light", "sepia", "dark"].map((m) => `<button data-rd="mode" data-m="${m}" title="${t("rd_" + m)}">${{ light: "☀️", sepia: "📜", dark: "🌙" }[m]}</button>`).join("")}</div>
         <button class="btn sm" data-rd="side">${ic("note")}${t("rd_notes")} <span class="cnt" id="rdCnt">${this.listed().length}</span></button>
         <button class="btn icon sm ghost" data-rd="external" title="${t("open_external")}">${ic("external")}</button>

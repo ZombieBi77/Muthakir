@@ -91,6 +91,8 @@ const Prog = {
 
 /** Counts reading time only while the student is really there: the app in front and some
     movement in the last two minutes. Saved as a "read" session of the subject. */
+const IDLE_MS = 180000;      // no sign of life this long = the student left the desk
+const IDLE_VIDEO_MS = 2400000; // a playing lecture video may run 40 min without a touch
 const ReadTimer = {
   cur: null,
   start(fileId) {
@@ -102,26 +104,72 @@ const ReadTimer = {
       o.lecture.status = "studying";
       api("upsert_lecture", { lecture: { ...o.lecture } }).then(() => renderSidebar()).catch(() => {});
     }
-    this.cur = { fileId, subjectId: o.subject.id, lectureId: o.lecture?.id || "", t0: Date.now(), secs: 0, last: Date.now(), from: 0, to: 0 };
+    // secs: kept time; pend: time since the last sign of life, kept only if the student was really there
+    this.cur = { fileId, subjectId: o.subject.id, lectureId: o.lecture?.id || "", t0: Date.now(), secs: 0, pend: 0, last: Date.now(), playAt: 0, paused: false, idle: false, from: 0, to: 0 };
     this.tick = setInterval(() => {
       const c = this.cur;
-      if (!c || document.hidden || !document.hasFocus() || Date.now() - c.last > 120000) return;
-      if (Focus.phase === "study" && !Focus.paused && Focus.subjectId === c.subjectId) return; // the timer already counts this
-      c.secs++;
+      if (!c) return;
+      const playing = Date.now() - c.playAt < 3000;
+      if (!c.idle && Date.now() - c.last > (playing ? IDLE_VIDEO_MS : IDLE_MS)) { c.idle = true; c.lost = c.pend; c.pend = 0; } // away: drop the empty minutes
+      if (c.paused || c.idle || document.hidden || !document.hasFocus()) return this.paint();
+      if (Focus.phase === "study" && !Focus.paused && Focus.subjectId === c.subjectId) return this.paint(); // the focus timer already counts this
+      c.pend++;
+      this.paint();
     }, 1000);
+    this.paint();
   },
   /** Any sign of life (scroll, key, page turn); `pos` records the pages covered. */
   touch(pos) {
     const c = this.cur;
     if (!c) return;
     c.last = Date.now();
+    c.secs += c.pend; c.pend = 0;
+    if (c.idle) { c.idle = false; this.welcomeBack(c); }
     if (pos) { c.from = c.from ? Math.min(c.from, pos) : pos; c.to = Math.max(c.to, pos); }
+  },
+  /** A playing video counts as being there, up to IDLE_VIDEO_MS. */
+  playing() { if (this.cur) this.cur.playAt = Date.now(); },
+  toggle() {
+    const c = this.cur;
+    if (!c) return;
+    c.paused = !c.paused;
+    if (!c.paused) { c.last = Date.now(); c.idle = false; }
+    toast(t(c.paused ? "rt_paused_toast" : "rt_resumed_toast"));
+    this.paint();
+  },
+  welcomeBack(c) {
+    const lost = c.lost || 0;
+    c.lost = 0;
+    if (lost < 60) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = `<span class="dot"></span>${esc(t("rt_back", { m: Math.round(lost / 60) }))}<button class="btn sm ghost">${t("rt_count_it")}</button>`;
+    $("button", el).onclick = () => { if (this.cur === c) c.secs += lost; el.remove(); this.paint(); };
+    $("#toasts").appendChild(el);
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 7000);
+  },
+  /** Small clock + pause button for the viewer bars. */
+  chipHTML() {
+    return `<div class="rt-chip" id="rtChip"><button data-act="rtToggle" id="rtBtn">${ic("pause")}</button><span id="rtTime">0:00</span><small id="rtState"></small></div>`;
+  },
+  paint() {
+    const c = this.cur, chip = $("#rtChip");
+    if (!c || !chip) return;
+    const state = c.paused ? "paused" : c.idle ? "idle" : "";
+    chip.className = "rt-chip " + state;
+    $("#rtTime").textContent = fmtClock(c.secs + c.pend);
+    $("#rtState").textContent = state ? t("rt_" + state) : "";
+    const b = $("#rtBtn");
+    b.innerHTML = c.paused ? ic("play") : ic("pause");
+    b.title = t(c.paused ? "rt_resume" : "rt_pause");
   },
   async stop() {
     const c = this.cur;
     this.cur = null;
     clearInterval(this.tick);
-    if (!c || c.secs < 60) return; // under a minute is a peek, not reading
+    if (!c) return;
+    if (!c.idle && !c.paused) c.secs += c.pend; // closing the file is a sign of life
+    if (c.secs < 60) return; // under a minute is a peek, not reading
     const minutes = Math.round(c.secs / 6) / 10;
     try {
       await api("add_focus", { session: { id: "", subjectId: c.subjectId, lectureId: c.lectureId, start: c.t0, minutes, kind: "read", fileId: c.fileId, from: Math.round(c.from), to: Math.round(c.to) } });
@@ -130,6 +178,7 @@ const ReadTimer = {
     } catch {}
   },
 };
+Object.assign(Actions, { rtToggle: () => ReadTimer.toggle() });
 ["mousemove", "keydown", "wheel", "pointerdown"].forEach((ev) => document.addEventListener(ev, () => ReadTimer.touch(), { capture: true, passive: true }));
 
 // ── "continue" in three places: home, inside a subject, and the "my day" card

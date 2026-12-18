@@ -45,7 +45,7 @@ function viewerShell(id, file, extra, body) {
   el.id = id;
   el.className = "fv";
   el.innerHTML = `<div class="fv-bar" data-tauri-drag-region><span class="fv-ic">${ic("file")}</span><b class="fv-name" title="${esc(file.name)}">${esc(file.name)}</b><span class="fv-pos muted" id="${id}Pos"></span>
-      <span style="flex:1"></span>${extra}
+      <span style="flex:1"></span>${ReadTimer.chipHTML()}${extra}
       ${file.linkId ? `<button class="btn sm ghost" data-act="ytExternal" data-url="${esc(file.path)}">${ic("external")}${t("yt_open")}</button>` : `<button class="btn sm ghost" data-act="openExternal" data-path="${esc(file.path)}">${ic("external")}${t("open_original")}</button>`}
       <button class="btn icon sm" data-fv-close>${ic("x")}</button>${winBtns()}</div>${body}`;
   document.body.appendChild(el);
@@ -177,7 +177,7 @@ const VideoView = {
     });
     v.addEventListener("timeupdate", () => {
       pos.textContent = `${fmtClock(v.currentTime)} / ${fmtClock(v.duration || 0)}`;
-      ReadTimer.touch(); // watching counts as study time
+      if (!v.paused) ReadTimer.playing(); // watching counts as study time
       if (v.duration && Math.abs(v.currentTime - last) >= 5) { last = v.currentTime; Prog.set(this.file.id, Math.floor(v.currentTime), Math.floor(v.duration || 0)); }
       // light up the note we are at
       const cur = this.notes().filter((n) => n.time <= v.currentTime + 0.5).pop();
