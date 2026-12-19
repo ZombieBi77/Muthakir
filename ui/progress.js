@@ -111,7 +111,7 @@ const ReadTimer = {
       if (!c) return;
       const playing = Date.now() - c.playAt < 3000;
       if (!c.idle && Date.now() - c.last > (playing ? IDLE_VIDEO_MS : IDLE_MS)) { c.idle = true; c.lost = c.pend; c.pend = 0; } // away: drop the empty minutes
-      if (c.paused || c.idle || document.hidden || !document.hasFocus()) return this.paint();
+      if (c.paused || c.idle || c.held || document.hidden || !document.hasFocus()) return this.paint();
       if (Focus.phase === "study" && !Focus.paused && Focus.subjectId === c.subjectId) return this.paint(); // the focus timer already counts this
       c.pend++;
       this.paint();
@@ -126,6 +126,14 @@ const ReadTimer = {
     c.secs += c.pend; c.pend = 0;
     if (c.idle) { c.idle = false; this.welcomeBack(c); }
     if (pos) { c.from = c.from ? Math.min(c.from, pos) : pos; c.to = Math.max(c.to, pos); }
+  },
+  /** A video that can't play here (blocked by its owner) counts nothing. */
+  hold(on) {
+    const c = this.cur;
+    if (!c || c.held === on) return;
+    c.held = on;
+    if (on) c.pend = 0;
+    this.paint();
   },
   /** A playing video counts as being there, up to IDLE_VIDEO_MS. */
   playing() { if (this.cur) this.cur.playAt = Date.now(); },
@@ -155,7 +163,7 @@ const ReadTimer = {
   paint() {
     const c = this.cur, chip = $("#rtChip");
     if (!c || !chip) return;
-    const state = c.paused ? "paused" : c.idle ? "idle" : "";
+    const state = c.paused || c.held ? "paused" : c.idle ? "idle" : "";
     chip.className = "rt-chip " + state;
     $("#rtTime").textContent = fmtClock(c.secs + c.pend);
     $("#rtState").textContent = state ? t("rt_" + state) : "";
@@ -168,7 +176,7 @@ const ReadTimer = {
     this.cur = null;
     clearInterval(this.tick);
     if (!c) return;
-    if (!c.idle && !c.paused) c.secs += c.pend; // closing the file is a sign of life
+    if (!c.idle && !c.paused && !c.held) c.secs += c.pend; // closing the file is a sign of life
     if (c.secs < 60) return; // under a minute is a peek, not reading
     const minutes = Math.round(c.secs / 6) / 10;
     try {

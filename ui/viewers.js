@@ -156,7 +156,7 @@ const SlideView = {
 const VideoView = {
   notes() { return (D.videoNotes || []).filter((n) => n.fileId === this.file.id).sort((a, b) => a.time - b.time); },
   open(file, startAt) {
-    this.file = file; this.pending = null;
+    this.file = file; this.pending = null; this.blocked = null;
     const el = (this.el = viewerShell("videoview", file, `<button class="btn sm ghost" id="vvToggle">${ic("note")}${t("vn_title")}</button>`, `<div class="vv-wrap">
         <div class="vv">${file.linkId ? "" : `<video id="vvVideo" controls autoplay playsinline crossorigin="anonymous" src="${esc(fileSrc(file.path))}"></video>`}<div class="vv-marks" id="vvMarks"></div>
           <div class="vv-ctl" id="vvCtl"><button data-by="-10" title="${t("vv_back")}">−10</button><button data-pp title="${t("vv_play")}">${ic("play")}</button><button data-by="10" title="${t("vv_fwd")}">+10</button>
@@ -188,6 +188,10 @@ const VideoView = {
       YTSide.wire(el);
       v.addEventListener("playlist", () => { YTSide.fill(el, v.playlist, file.linkId); YTSide.mark(el, v.video); });
     }
+    if (file.linkId) v.addEventListener("videochange", () => { // the next video of a playlist may play
+      if (this.blocked === "?") this.blocked = v.video; // the blocked one only now told its name
+      else if (this.blocked && v.video !== this.blocked) { this.blocked = null; ReadTimer.hold(false); }
+    });
     if (file.linkId) v.addEventListener("videochange", () => { // the playlist moved on: notes and position of the new video
       if (file.list) this.file = linkFile([...D.lectures, ...D.subjects].flatMap((x) => x.links || []).find((k) => k.id === file.linkId), v.video);
       const name = ytMem.get("title", v.video) || this.file.name;
@@ -199,7 +203,7 @@ const VideoView = {
       this.renderNotes();
     });
     // some containers (e.g. certain .mkv) cannot be played by the built-in player
-    v.addEventListener("error", () => { if (file.linkId) return ytProblem(el, this.file, v.code); if (!v.error) return; /* Android reports a false start, then plays */ this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
+    v.addEventListener("error", () => { if (file.linkId) { this.blocked = v.video || "?"; ReadTimer.hold(true); return ytProblem(el, this.file, v.code); } if (!v.error) return; /* Android reports a false start, then plays */ this.close(true); toast(t("video_fallback"), true); api("open_file", { path: file.path }).catch(() => {}); });
 
     // writing a note: the video waits, and the note keeps the moment the writing started
     const begin = () => { if (!this.pending) { this.pending = { time: v.currentTime, wasPlaying: !v.paused, shot: null }; v.pause(); this.paintPending(); } };
