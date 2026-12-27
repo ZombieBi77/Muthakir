@@ -1033,7 +1033,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation-durati
 .att-b:hover { transform: translateY(-2px) scale(1.04); background: color-mix(in srgb, var(--c) 25%, var(--surface)); }
 .att-chip { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 20px; border: 0; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; animation: pop .35s ease; }
 .att-chip .i { width: 14px; height: 14px; }
-.pend-title { margin: 14px 0 4px; font-size: 13px; font-weight: 800; color: var(--warning); }
+.pend-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; font-size: 13px; font-weight: 800; color: var(--warning); }
+.cls-off { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cls-off > div { flex: 1; min-width: 180px; display: grid; gap: 2px; } .cls-off .muted { font-size: 12.5px; }
+.cls-off .co-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cls-off-card { margin-bottom: 14px; }
 .pend-day { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
 
 .tt-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -1280,6 +1284,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after { animation-durati
 .tt-att.ask { background: var(--warning); color: #1b1e2e; font-style: normal; font-weight: 800; font-size: 11px; animation: pulseRed 1.8s infinite; }
 .tt-cls.missed { opacity: .65; background: color-mix(in srgb, var(--danger) 16%, var(--surface)); }
 .tt-cls.cancelled { opacity: .5; text-decoration: line-through; }
+.tt-cls.off { opacity: .45; filter: saturate(.4); }
 .cls-modal { max-width: 440px; }
 .cs-top { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
 .cs-top h2 { margin: 0 0 2px; }

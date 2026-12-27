@@ -46,7 +46,8 @@ pub fn due(d: &Data, now: NaiveDateTime) -> Vec<Reminder> {
 
     // classes today: "starts soon" and, once over, "did you attend?"
     let wd = today.weekday().num_days_from_sunday();
-    for c in d.classes.iter().filter(|c| c.weekday == wd && !archived(&c.subject_id)) {
+    let suspended = s.classes_off_on(&date);
+    for c in d.classes.iter().filter(|c| !suspended && c.weekday == wd && !archived(&c.subject_id)) {
         let (Some(st), Some(en)) = (hm(&c.start), hm(&c.end)) else { continue };
         let start = today.and_time(st);
         let end = today.and_time(en);
@@ -114,7 +115,8 @@ pub fn due(d: &Data, now: NaiveDateTime) -> Vec<Reminder> {
 
     // "prepare for tomorrow": in the evening, list tomorrow's classes so the student reviews them
     if let Some(t) = hm(&s.prep_reminder) {
-        if now.time() >= t {
+        let tomorrow = (today + Duration::days(1)).format("%Y-%m-%d").to_string();
+        if now.time() >= t && !s.classes_off_on(&tomorrow) {
             let twd = (wd + 1) % 7;
             let mut tomorrow: Vec<&crate::model::ClassSlot> = d.classes.iter().filter(|c| c.weekday == twd && !archived(&c.subject_id)).collect();
             tomorrow.sort_by(|a, b| a.start.cmp(&b.start));
@@ -231,7 +233,8 @@ pub fn nudge_times(d: &Data, day: NaiveDate) -> Vec<NaiveTime> {
     let windows = [(14 * 60 + 30, 17 * 60), (17 * 60 + 30, 21 * 60 + 30)];
     let pick: Vec<usize> = if exam_soon || rnd(seed, 1) % 5 < 3 { vec![0, 1] } else { vec![(rnd(seed, 2) % 2) as usize] };
     let mut busy: Vec<(i64, i64)> = Vec::new();
-    for c in d.classes.iter().filter(|c| c.weekday == wd) {
+    let suspended = s.classes_off_on(&day.format("%Y-%m-%d").to_string());
+    for c in d.classes.iter().filter(|c| !suspended && c.weekday == wd) {
         if let (Some(a), Some(b)) = (hm(&c.start), hm(&c.end)) {
             busy.push((mins(a) - 20, mins(b) + 30));
         }
@@ -467,6 +470,31 @@ mod tests {
         let mut d = data();
         d.semesters[0].archived = true;
         assert!(due(&d, at(2026, 11, 30, 9, 55)).is_empty());
+    }
+
+    #[test]
+    fn suspended_classes_are_silent_but_exams_are_not() {
+        let mut d = data(); // one class on Monday 10:00
+        d.settings.study_reminder = String::new();
+        d.exams.push(Exam { id: "e".into(), subject_id: "s".into(), title: "فاينل".into(), at: "2026-12-01T08:30".into(), ..Default::default() });
+        d.settings.exam_reminder_days = vec![1];
+        d.settings.classes_off = vec!["2026-11-28/".into()];
+        assert!(due(&d, at(2026, 11, 29, 19, 5)).iter().all(|r| r.kind != "prep"), "nothing to prepare for");
+        assert_eq!(kinds(&due(&d, at(2026, 11, 30, 9, 52))), ["exam"], "no class reminder");
+        assert_eq!(kinds(&due(&d, at(2026, 11, 30, 12, 0))), ["exam"], "no attendance question");
+        // back on Monday the 7th: reminders return, that evening before included
+        d.settings.classes_off = vec!["2026-11-28/2026-12-07".into()];
+        assert_eq!(kinds(&due(&d, at(2026, 12, 6, 19, 5))), ["prep"]);
+        assert_eq!(kinds(&due(&d, at(2026, 12, 7, 9, 52))), ["class"]);
+        assert!(d.settings.classes_off_on("2026-12-06") && !d.settings.classes_off_on("2026-12-07") && !d.settings.classes_off_on("2026-11-27"));
+        // a class hour is a free hour for a nudge while classes are suspended
+        d.classes[0].start = "14:00".into();
+        d.classes[0].end = "17:00".into();
+        d.settings.classes_off.clear();
+        let day = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let busy = nudge_times(&d, day).len();
+        d.settings.classes_off = vec!["2026-11-28/".into()];
+        assert_eq!((busy, nudge_times(&d, day).len()), (1, 2));
     }
 
     #[test]

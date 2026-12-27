@@ -7,6 +7,9 @@ const CLASS_KINDS = [["lecture", "📖"], ["lab", "🧪"], ["tutorial", "💬"]]
 const ATT = [["present", "#10b981", "check"], ["absent", "#ef4444", "x"], ["cancelled", "#64748b", "stop"]];
 
 const classesOn = (wd) => (D.classes || []).filter((c) => c.weekday === wd && subj(c.subjectId) && !isArchived(subj(c.subjectId))).sort((a, b) => toMin(a.start) - toMin(b.start));
+/** Classes suspended that day (exam weeks, a holiday)? Each entry is "from/to"; no "to" = still suspended. */
+const classesOffOn = (date) => (D.settings.classesOff || []).some((b) => { const [from, to] = b.split("/"); return date >= from && (!to || date < to); });
+const classesOffNow = () => (D.settings.classesOff || []).find((b) => b.endsWith("/"));
 const attOf = (date, c) => (D.attendance || {})[`${date}|${c.id}`] || "";
 
 /** Classes from the last week that ended and still have no attendance answer. */
@@ -14,6 +17,7 @@ function pendingAttendance() {
   const out = [], now = new Date();
   for (let back = 0; back < 7; back++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back), date = ymd(day);
+    if (classesOffOn(date)) continue;
     for (const c of classesOn(day.getDay())) {
       if (c.created && ymd(new Date(c.created)) > date) continue;
       if (back === 0 && toMin(c.end) > nowMin()) continue;
@@ -69,12 +73,22 @@ function prepRows(next) {
   }).join("");
 }
 
+/** Says that classes are suspended, with the way back. */
+function classesOffBanner() {
+  const b = classesOffNow();
+  if (!b) return "";
+  return `<div class="cls-off"><span class="co-ic">${ic("pause")}</span><div><b>${t("off_since", { d: fmt(parseAt(b.split("/")[0]), { weekday: "long", day: "numeric", month: "long" }) })}</b>
+      <span class="muted">${t("off_sub")}</span></div><button class="btn sm primary" data-act="classesBack">${ic("play")}${t("off_back")}</button></div>`;
+}
+
 /** Dashboard card "my day": today's classes with attendance, or the next class day to prepare for. */
 function todayClassesCard() {
-  const today = classesOn(new Date().getDay());
+  const off = classesOffNow();
+  const today = off ? [] : classesOn(new Date().getDay());
   const pend = pendingAttendance().filter((p) => p.back > 0);
-  const next = nextClassDay();
-  if (!today.length && !pend.length && !next) return "";
+  const next = off ? null : nextClassDay();
+  if (off && !(D.classes || []).length) return "";
+  if (!off && !today.length && !pend.length && !next) return "";
   const todayOver = !today.some((c) => toMin(c.end) > nowMin());
   // after the last class (or on a free day) the card turns to what's coming
   const tab = st.dayTab || (next && todayOver && !pend.length ? "next" : "today");
@@ -82,8 +96,8 @@ function todayClassesCard() {
     <div class="section-title" style="margin-top:0">${ic("table")}${t("my_day")}<span style="flex:1"></span>
       ${next ? `<div class="day-seg"><button class="${tab === "today" ? "on" : ""}" data-act="dayTab" data-k="today">${t("today")}</button><button class="${tab === "next" ? "on" : ""}" data-act="dayTab" data-k="next">${next.label}</button></div>` : ""}</div>
     ${tab === "next" && next ? `<div class="prep-head">${t("prep_hint", { d: next.label })}</div>${prepRows(next)}`
-      : `${today.map((c) => classLine(c, todayStr(), true)).join("") || `<div class="muted" style="padding:6px 0">${t("no_classes_today")}</div>`}
-        ${pend.length ? `<div class="pend-title">${t("att_pending", { n: pend.length })}</div>${pend.slice(0, 4).map((p) => `<div class="pend-day">${fmt(parseAt(p.date), { weekday: "long", day: "numeric", month: "short" })}</div>${classLine(p.c, p.date, false)}`).join("")}` : ""}`}
+      : `${off ? classesOffBanner() : today.map((c) => classLine(c, todayStr(), true)).join("") || `<div class="muted" style="padding:6px 0">${t("no_classes_today")}</div>`}
+        ${pend.length ? `<div class="pend-title"><span>${t("att_pending", { n: pend.length })}</span>${off ? "" : `<button class="btn sm ghost" data-act="classesOffAsk">${ic("pause")}${t("off_ask")}</button>`}</div>${pend.slice(0, 4).map((p) => `<div class="pend-day">${fmt(parseAt(p.date), { weekday: "long", day: "numeric", month: "short" })}</div>${classLine(p.c, p.date, false)}`).join("")}` : ""}`}
   </div>`;
 }
 
@@ -132,7 +146,9 @@ function viewTimetable() {
   const fmtH = (h) => `${pad(h)}:00`;
   return `<div class="page-head"><div><h1>${t("nav_timetable")}</h1><p>${all.length} ${t("classes_week")} · ${fmtMin(weekMin)}</p></div><div class="spacer"></div>
       <button class="btn" data-act="${D.timetableImage ? "ttImgToggle" : "ttImgPick"}">${ic("image")}${t(D.timetableImage ? "tt_image" : "tt_image_add")}</button>
+      ${all.length && !classesOffNow() ? `<button class="btn" data-act="classesOffAsk">${ic("pause")}${t("off_ask")}</button>` : ""}
       <button class="btn primary" data-act="addClass">${ic("plus")}${t("add_class")}</button></div>
+    ${all.length && classesOffNow() ? `<div class="card cls-off-card">${classesOffBanner()}</div>` : ""}
     <div class="${ttImagePanel() ? "tt-split" : ""}">${ttImagePanel()}<div class="tt-main">
     ${all.length ? `<div class="tt-top stagger">
         <div class="card tt-stat"><b data-count="${present}">${present}</b><span>${t("att_present")}</span></div>
@@ -147,17 +163,17 @@ function viewTimetable() {
         ${wk !== 0 ? `<button class="btn sm ghost" data-act="ttWeek" data-d="0">${t("this_week")}</button>` : ""}</div>
       <div class="card tt-wrap"><div class="tt" style="--cols:${days.length};--hpx:${HOUR_PX}px">
         <div class="tt-corner"></div>
-        ${days.map((wd) => { const dt = dateOf(wd), open = dt <= todayStr() && classesOn(wd).some((c) => !attOf(dt, c));
+        ${days.map((wd) => { const dt = dateOf(wd), open = dt <= todayStr() && !classesOffOn(dt) && classesOn(wd).some((c) => !attOf(dt, c));
           return `<div class="tt-day ${wd === todayWd ? "today" : ""}"><span>${L.wd[wd]}<small class="tt-date">${+dt.slice(8)}/${+dt.slice(5, 7)}</small></span>${open ? `<button class="tt-allp" data-act="attDay" data-wd="${wd}" data-date="${dt}" title="${t("att_day_all")}">${ic("check")}</button>` : ""}</div>`; }).join("")}
         <div class="tt-hours">${hours.map((h) => `<div>${fmtH(h)}</div>`).join("")}</div>
         ${days.map((wd, di) => `<div class="tt-col ${wd === todayWd ? "today" : ""}" data-act="ttAdd" data-wd="${wd}" data-h0="${h0}" style="height:${hours.length * HOUR_PX}px">
           ${wd === todayWd && nm >= h0 * 60 && nm <= h1 * 60 ? `<div class="tt-now" style="top:${(nm - h0 * 60) / 60 * HOUR_PX}px"></div>` : ""}
           ${classesOn(wd).map((c, i) => {
             const s = subj(c.subjectId), top = (toMin(c.start) - h0 * 60) / 60 * HOUR_PX, h = (toMin(c.end) - toMin(c.start)) / 60 * HOUR_PX;
-            const live = wd === todayWd && nm >= toMin(c.start) && nm < toMin(c.end);
-            const dt = dateOf(wd), att = attOf(dt, c);
-            const ask = !att && (dt < todayStr() || (dt === todayStr() && toMin(c.end) <= nm)); // over, not marked yet
-            return `<div class="tt-cls ${live ? "live" : ""} ${att === "absent" ? "missed" : att === "cancelled" ? "cancelled" : ""}" data-act="clsSheet" data-id="${c.id}" data-date="${dt}" style="top:${top}px;height:${h - 4}px;--c:${s.color};--d:${(di * 3 + i) * 40}ms">
+            const dt = dateOf(wd), att = attOf(dt, c), off = classesOffOn(dt);
+            const live = !off && wd === todayWd && nm >= toMin(c.start) && nm < toMin(c.end);
+            const ask = !att && !off && (dt < todayStr() || (dt === todayStr() && toMin(c.end) <= nm)); // over, not marked yet
+            return `<div class="tt-cls ${live ? "live" : ""} ${att === "absent" ? "missed" : att === "cancelled" ? "cancelled" : off && !att ? "off" : ""}" data-act="clsSheet" data-id="${c.id}" data-date="${dt}" style="top:${top}px;height:${h - 4}px;--c:${s.color};--d:${(di * 3 + i) * 40}ms">
               <b>${s.icon} ${esc(s.name)}</b><span>${c.start}–${c.end}</span>${h > 60 && c.room ? `<span>${ic("pin")}${esc(c.room)}</span>` : ""}
               <em>${CLASS_KINDS.find((k) => k[0] === (c.kind || "lecture"))[1]}</em>${att ? `<i class="tt-att" style="background:${ATT.find((a) => a[0] === att)[1]}">${ic(ATT.find((a) => a[0] === att)[2])}</i>` : ask ? `<i class="tt-att ask">?</i>` : ""}</div>`;
           }).join("")}</div>`).join("")}
@@ -194,6 +210,22 @@ function classForm(c, pre = {}) {
     const slot = { ...(c || {}), id: c?.id || "", subjectId: $("#cSub", m).value, weekday: wd, start: $("#cStart", m).value, end: $("#cEnd", m).value, room: $("#cRoom", m).value.trim(), kind, teacher: $("#cTeacher", m).value.trim() };
     if (toMin(slot.end) <= toMin(slot.start)) return toast(t("bad_time"), true);
     try { await api("upsert_class", { slot }); st.lastClassSubject = slot.subjectId; closeModal(); after(t("saved")); } catch (e) { toast(String(e), true); }
+  };
+}
+
+/** Suspend classes from a day on: no class reminders and no attendance questions until they're back. */
+function classesOffForm() {
+  const oldest = pendingAttendance().pop(); // unanswered days are most likely days without classes
+  const m = openModal(`<h2>${t("off_title")}</h2><p class="muted" style="margin-top:0">${t("off_hint")}</p>
+    <div class="field"><label>${t("off_from")}</label><input class="input" type="date" id="offFrom" max="${todayStr()}" value="${oldest ? oldest.date : todayStr()}"></div>
+    <div class="actions"><button class="btn" id="offCancel">${t("cancel")}</button><button class="btn primary" id="offOk">${ic("pause")}${t("off_ok")}</button></div>`);
+  $("#offCancel", m).onclick = closeModal;
+  $("#offOk", m).onclick = async () => {
+    const from = $("#offFrom", m).value;
+    if (!from || from > todayStr()) return toast(t("off_bad_date"), true);
+    await saveSettings({ classesOff: [...(D.settings.classesOff || []).filter((b) => !b.endsWith("/")), `${from}/`] });
+    closeModal();
+    after(t("off_saved"));
   };
 }
 
@@ -240,6 +272,12 @@ Object.assign(Actions, {
   ttAdd: (el, e) => { // click an empty spot in a day column → new class at that hour
     const y = e.clientY - el.getBoundingClientRect().top, h = +el.dataset.h0 + Math.floor(y / HOUR_PX);
     classForm(null, { weekday: +el.dataset.wd, start: `${pad(h)}:00`, end: `${pad(h + 1)}:30` });
+  },
+  classesOffAsk: () => classesOffForm(),
+  classesBack: async () => { // the days off stay on record, so they're never asked about
+    const now = todayStr(), off = (D.settings.classesOff || []).map((b) => (b.endsWith("/") ? b + now : b));
+    await saveSettings({ classesOff: off.filter((b) => { const [from, to] = b.split("/"); return from < to; }) });
+    after(t("off_back_saved"));
   },
   dayTab: (el) => { st.dayTab = el.dataset.k; renderMain(false); },
   ttImgPick: async () => {

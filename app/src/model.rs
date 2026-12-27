@@ -78,6 +78,17 @@ pub struct Settings {
     pub ministerial_share: f64,
     /// open Word / PowerPoint as an exact PDF through Office when it is installed
     pub office_convert: bool,
+    /// when classes are suspended (exam weeks, holidays), each "from/to": the first day off and
+    /// the day classes are back; an empty "to" = still suspended. Kept after classes resume,
+    /// so those days are never asked about.
+    pub classes_off: Vec<String>,
+}
+
+impl Settings {
+    /// Were there no classes on that day ("YYYY-MM-DD")?
+    pub fn classes_off_on(&self, date: &str) -> bool {
+        self.classes_off.iter().filter_map(|b| b.split_once('/')).any(|(from, to)| date >= from && (to.is_empty() || date < to))
+    }
 }
 
 /// Where the student stopped in a file (or photo album / video).
@@ -152,6 +163,7 @@ impl Default for Settings {
             coursework_max: 40.0,
             ministerial_share: 0.0,
             office_convert: true,
+            classes_off: vec![],
         }
     }
 }
