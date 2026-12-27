@@ -487,6 +487,9 @@ mod tests {
         assert_eq!(kinds(&due(&d, at(2026, 12, 6, 19, 5))), ["prep"]);
         assert_eq!(kinds(&due(&d, at(2026, 12, 7, 9, 52))), ["class"]);
         assert!(d.settings.classes_off_on("2026-12-06") && !d.settings.classes_off_on("2026-12-07") && !d.settings.classes_off_on("2026-11-27"));
+        // the settings screen's own spelling is read and written back
+        let sent: crate::model::Settings = serde_json::from_str(r#"{"classesOff":["2026-11-28/"]}"#).unwrap();
+        assert!(sent.classes_off_on("2026-11-30") && serde_json::to_string(&sent).unwrap().contains(r#""classesOff":["2026-11-28/"]"#));
         // a class hour is a free hour for a nudge while classes are suspended
         d.classes[0].start = "14:00".into();
         d.classes[0].end = "17:00".into();
